@@ -13,7 +13,9 @@
 	let alertas = $state([]);
 	let cargando = $state(true);
 
-	const modulos = $derived(session.modulos.filter((m) => MODULOS[m.nombre]));
+	const modulos = $derived(
+		session.modulos.filter((m) => MODULOS[m.nombre] && serviciosPorModulo[m.nombre])
+	);
 	const puedeVerAlertas = $derived(session.modulos.some((m) => m.nombre === 'alerts'));
 
 	onMount(async () => {

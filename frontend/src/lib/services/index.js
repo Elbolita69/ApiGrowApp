@@ -17,6 +17,8 @@ export * as roles from './roles.js';
 export * as estudiantes from './estudiantes.js';
 export * as externos from './externos.js';
 export * as asistente from './asistente.js';
+export * as reportes from './reportes.js';
+export * as tablero from './tablero.js';
 
 import * as auth from './auth.js';
 import * as greenhouses from './greenhouses.js';

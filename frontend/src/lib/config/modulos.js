@@ -366,6 +366,18 @@ export const MODULOS = {
 			{ key: 'prioridad', label: 'Prioridad', tipo: 'select', opciones: ['baja', 'media', 'alta'], requerido: true },
 			{ key: 'mensaje', label: 'Mensaje', tipo: 'textarea', requerido: true, ancho: 12 }
 		]
+	},
+	tablero: {
+		titulo: 'Tablero',
+		singular: 'tablero',
+		icono: 'bi-graph-up',
+		ruta: 'tablero'
+	},
+	reportes: {
+		titulo: 'Reportes',
+		singular: 'reporte',
+		icono: 'bi-file-earmark-text',
+		ruta: 'reportes'
 	}
 };
 
