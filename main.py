@@ -18,6 +18,7 @@ from app.api import (
     rutas_greenhouses,
     rutas_irrigation_logs,
     rutas_irrigation_zones,
+    rutas_reportes,
     rutas_roles,
     rutas_sensor_readings,
     rutas_sensors,
@@ -75,6 +76,7 @@ app.include_router(rutas_estudiantes)
 app.include_router(rutas_roles)
 app.include_router(rutas_auth)
 app.include_router(rutas_asistente)
+app.include_router(rutas_reportes)
 
 
 @app.get("/")

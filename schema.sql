@@ -340,7 +340,9 @@ INSERT INTO modulo (nombre, descripcion) VALUES
     ('estudiantes', 'Registro de estudiantes vinculados al proyecto'),
     ('sensores_externos', 'Sensores de terceros integrados al sistema'),
     ('lecturas_externas', 'Lecturas provenientes de sensores externos'),
-    ('alertas_externas', 'Alertas provenientes de fuentes externas');
+    ('alertas_externas', 'Alertas provenientes de fuentes externas'),
+    ('tablero', 'Tablero de indicadores y graficos (dashboard)'),
+    ('reportes', 'Busqueda, exportacion y envio de reportes');
 
 INSERT INTO moduloxrol (rol_id, modulo_id, puede_ver, puede_crear, puede_editar, puede_eliminar) VALUES
     (1, 1, TRUE, TRUE, TRUE, TRUE),
@@ -429,6 +431,43 @@ INSERT INTO moduloxrol (rol_id, modulo_id, puede_ver, puede_crear, puede_editar,
     (10, 6, TRUE, FALSE, FALSE, FALSE),
     (10, 8, TRUE, FALSE, FALSE, FALSE),
     (10, 13, TRUE, FALSE, FALSE, FALSE);
+
+-- Modulos de la medicion RA1 (dashboard y reportes).
+-- Politica de acceso: el tablero es de lectura operativa para todos los roles;
+-- los reportes se pueden consultar en todos, pero solo los roles de gestion,
+-- agronomia y calidad envian reportes por correo, y solo el administrador
+-- elimina registros de la configuracion.
+INSERT INTO moduloxrol (rol_id, modulo_id, puede_ver, puede_crear, puede_editar, puede_eliminar)
+SELECT r.id, m.id, TRUE, FALSE, FALSE, FALSE
+FROM rol r, modulo m
+WHERE r.nombre IN ('administrador', 'supervisor', 'agronomo', 'regador', 'tecnico',
+                    'auxiliar_riego', 'planificador', 'calidad', 'mantenimiento', 'lector')
+  AND m.nombre = 'tablero';
+
+INSERT INTO moduloxrol (rol_id, modulo_id, puede_ver, puede_crear, puede_editar, puede_eliminar)
+SELECT r.id, m.id, TRUE, FALSE, FALSE, FALSE
+FROM rol r, modulo m
+WHERE r.nombre IN ('administrador', 'supervisor', 'agronomo', 'regador', 'tecnico',
+                    'auxiliar_riego', 'planificador', 'calidad', 'mantenimiento', 'lector')
+  AND m.nombre = 'reportes';
+
+INSERT INTO moduloxrol (rol_id, modulo_id, puede_ver, puede_crear, puede_editar, puede_eliminar)
+SELECT r.id, m.id, TRUE, TRUE, FALSE, FALSE
+FROM rol r, modulo m
+WHERE r.nombre IN ('administrador', 'supervisor', 'agronomo', 'calidad')
+  AND m.nombre = 'reportes';
+
+INSERT INTO moduloxrol (rol_id, modulo_id, puede_ver, puede_crear, puede_editar, puede_eliminar)
+SELECT r.id, m.id, TRUE, TRUE, TRUE, FALSE
+FROM rol r, modulo m
+WHERE r.nombre IN ('administrador', 'supervisor', 'agronomo')
+  AND m.nombre = 'reportes';
+
+INSERT INTO moduloxrol (rol_id, modulo_id, puede_ver, puede_crear, puede_editar, puede_eliminar)
+SELECT r.id, m.id, TRUE, TRUE, TRUE, TRUE
+FROM rol r, modulo m
+WHERE r.nombre = 'administrador'
+  AND m.nombre = 'reportes';
 
 INSERT INTO usuario (username, email, password_hash, nombre, rol_id) VALUES
     ('admin', 'admin@growapp.co', '$2b$12$HT2V4XTV6AqhcMQFu2HkzOR7Yp1piiJFusGan/7iJ9P9T5J84pd7e', 'Carlos Andres Ramirez', 1),
