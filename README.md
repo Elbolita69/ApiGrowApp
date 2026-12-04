@@ -673,7 +673,9 @@ configurar nada en el telefono:
 
 Las URLs estan en `frontend/vite.config.js` (`SERVIDORES_MOVIL`) y se usan con
 el modo `movil` de Vite. Para apuntar a otro servidor sin tocar el codigo,
-definir `VITE_API_URL` / `VITE_EXPRESS_URL` antes de compilar.
+definir `VITE_API_URL` / `VITE_EXPRESS_URL` como variables de la terminal
+(`$env:VITE_API_URL="https://..."`) antes de compilar; las de los archivos
+`.env` no reemplazan a las de Render en este modo.
 
 ```powershell
 cd frontend
@@ -688,8 +690,9 @@ cd android
 .\gradlew.bat assembleRelease
 ```
 
-El APK queda en `android\app\build\outputs\apk\release\app-release.apk` y una
-copia lista para compartir en `..\..\entregables\GrowApp-1.0.apk`.
+El APK queda en `android\app\build\outputs\apk\release\app-release.apk`. La
+copia entregada esta fuera del repositorio, en `entregables\GrowApp-1.0.apk`
+junto a la carpeta del proyecto.
 
 **Instalar en el telefono:** copiar el APK al celular (cable, Drive o
 WhatsApp), abrirlo y permitir *Instalar apps desconocidas* para esa aplicacion.

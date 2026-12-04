@@ -3,5 +3,5 @@
 	import { goto } from '$app/navigation';
 	import { restaurarSesion } from '#lib/stores/session.svelte.js';
 
-	onMount(() => goto(restaurarSesion() ? '/inicio' : '/login', { replaceState: true }));
+	onMount(async () => goto((await restaurarSesion()) ? '/inicio' : '/login', { replaceState: true }));
 </script>
