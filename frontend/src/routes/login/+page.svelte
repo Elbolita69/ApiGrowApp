@@ -4,21 +4,26 @@
 	import { Capacitor } from '@capacitor/core';
 	import { login } from '#lib/services/auth.js';
 	import { iniciarSesion, restaurarSesion } from '#lib/stores/session.svelte.js';
-	import { CLAVE_API_BASE, CLAVE_EXPRESS_BASE } from '#lib/config.js';
+	import { CLAVE_API_BASE, CLAVE_EXPRESS_BASE, BASE_FASTAPI } from '#lib/config.js';
 	import AlertBox from '#lib/components/AlertBox/AlertBox.svelte';
 
 	let username = $state('');
 	let password = $state('');
 	let error = $state('');
 	let cargando = $state(false);
+	let despertando = $state(false);
 
 	const esMovil = Capacitor.isNativePlatform();
-	let mostrarServidor = $state(false);
+	const urlConfigurada = BASE_FASTAPI.startsWith('http');
+	let mostrarServidor = $state(!urlConfigurada);
 	let apiBase = $state('');
 	let expressBase = $state('');
 
-	onMount(() => {
-		if (restaurarSesion()) goto('/inicio', { replaceState: true });
+	onMount(async () => {
+		if (await restaurarSesion()) {
+			goto('/inicio', { replaceState: true });
+			return;
+		}
 		if (esMovil) {
 			try {
 				apiBase = localStorage.getItem(CLAVE_API_BASE) ?? '';
@@ -41,13 +46,19 @@
 		e.preventDefault();
 		error = '';
 		cargando = true;
+		// El plan gratuito de Render apaga el servidor inactivo: el primer
+		// ingreso puede tardar cerca de un minuto mientras se enciende.
+		const aviso = setTimeout(() => (despertando = true), 5000);
 		try {
 			const r = await login(username, password);
-			iniciarSesion(r.access_token);
+			await iniciarSesion(r.access_token);
 			await goto('/inicio');
 		} catch (err) {
 			error = err instanceof Error ? err.message : String(err);
+			if (error.includes('No se pudo conectar')) mostrarServidor = true;
 		} finally {
+			clearTimeout(aviso);
+			despertando = false;
 			cargando = false;
 		}
 	}
@@ -77,12 +88,17 @@
 					</div>
 				</div>
 				{#if error}<AlertBox>{error}</AlertBox>{/if}
+				{#if despertando}
+					<p class="small text-muted mb-2">
+						<i class="bi bi-hourglass-split me-1"></i>El servidor se esta activando, puede tardar hasta un minuto.
+					</p>
+				{/if}
 				<button class="btn btn-primary w-100" disabled={cargando}>
 					{#if cargando}<span class="spinner-border spinner-border-sm me-1"></span>{/if}Ingresar
 				</button>
 			</form>
 
-			{#if esMovil}
+			{#if esMovil && (mostrarServidor || !urlConfigurada)}
 				<div class="mt-3">
 					<button
 						class="btn btn-link btn-sm text-decoration-none px-0"

@@ -6,6 +6,7 @@
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",
+		"build:movil": "vite build --mode movil",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./jsconfig.json"
@@ -25,9 +26,13 @@
 		"#lib/*": "./src/lib/*"
 	},
 	"dependencies": {
+		"@capacitor-community/file-opener": "^8.0.1",
 		"@capacitor/android": "^9.0.0",
 		"@capacitor/cli": "^9.0.0",
 		"@capacitor/core": "^9.0.0",
+		"@capacitor/filesystem": "^9.0.0",
+		"@capacitor/share": "^9.0.2",
+		"capacitor-secure-storage-plugin": "^0.15.0",
 		"datatables.net": "^3.1.5",
 		"datatables.net-bs5": "^3.1.5"
 	}

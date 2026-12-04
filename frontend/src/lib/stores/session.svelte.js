@@ -1,10 +1,65 @@
+import { Capacitor } from '@capacitor/core';
+import { SecureStoragePlugin } from 'capacitor-secure-storage-plugin';
+
 const KEY = 'growapp_token';
 
-function leerToken() {
+// En la app movil el token se guarda cifrado con el Android Keystore
+// (SecureStoragePlugin); en el navegador se usa localStorage.
+const esMovil = Capacitor.isNativePlatform();
+
+async function leerToken() {
+	if (esMovil) {
+		try {
+			const { value } = await SecureStoragePlugin.get({ key: KEY });
+			if (value) return value;
+		} catch {
+		}
+		return migrarTokenAntiguo();
+	}
 	try {
 		return localStorage.getItem(KEY);
 	} catch {
 		return null;
+	}
+}
+
+// Versiones anteriores del APK guardaban el token en localStorage:
+// se mueve al almacenamiento seguro y se borra la copia en claro.
+async function migrarTokenAntiguo() {
+	let antiguo = null;
+	try {
+		antiguo = localStorage.getItem(KEY);
+		localStorage.removeItem(KEY);
+	} catch {
+	}
+	if (antiguo) await guardarToken(antiguo);
+	return antiguo;
+}
+
+async function guardarToken(token) {
+	if (esMovil) {
+		try {
+			await SecureStoragePlugin.set({ key: KEY, value: token });
+		} catch {
+		}
+		return;
+	}
+	try {
+		localStorage.setItem(KEY, token);
+	} catch {
+	}
+}
+
+async function borrarToken() {
+	if (esMovil) {
+		try {
+			await SecureStoragePlugin.remove({ key: KEY });
+		} catch {
+		}
+	}
+	try {
+		localStorage.removeItem(KEY);
+	} catch {
 	}
 }
 
@@ -27,21 +82,22 @@ export const session = $state({
 	listo: false
 });
 
-export function iniciarSesion(token) {
+function aplicarToken(token) {
 	const data = decodificar(token);
 	session.token = token;
 	session.userId = data ? Number(data.sub) : null;
 	session.username = data?.username ?? '';
 	session.rol = data?.rol ?? '';
-	try {
-		localStorage.setItem(KEY, token);
-	} catch {
-	}
 }
 
-export function restaurarSesion() {
-	const token = leerToken();
-	if (token) iniciarSesion(token);
+export async function iniciarSesion(token) {
+	aplicarToken(token);
+	await guardarToken(token);
+}
+
+export async function restaurarSesion() {
+	const token = await leerToken();
+	if (token) aplicarToken(token);
 	return !!token;
 }
 
@@ -53,10 +109,7 @@ export function cerrarSesion() {
 	session.nombre = '';
 	session.modulos = [];
 	session.listo = false;
-	try {
-		localStorage.removeItem(KEY);
-	} catch {
-	}
+	borrarToken();
 }
 
 export function permisosDe(nombreModulo) {

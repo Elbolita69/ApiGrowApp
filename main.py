@@ -49,6 +49,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "https://webpage-56vp.onrender.com",
+        "https://apiweb-26r1.onrender.com",
         "http://localhost:3000",
         "http://localhost:5173",
         "http://localhost:4173",

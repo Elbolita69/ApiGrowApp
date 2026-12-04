@@ -24,7 +24,7 @@
 	]);
 
 	onMount(async () => {
-		if (!session.token && !restaurarSesion()) {
+		if (!session.token && !(await restaurarSesion())) {
 			goto('/login', { replaceState: true });
 			return;
 		}

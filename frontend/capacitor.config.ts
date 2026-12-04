@@ -5,10 +5,9 @@ const config: CapacitorConfig = {
 	appName: 'GrowApp',
 	webDir: 'build',
 	server: {
-		// En desarrollo la app se sirve por http (la API local es http y el
-		// WebView bloquearia el mixed content con https).
-		// En produccion debe usarse 'https' con la API servida por HTTPS.
-		androidScheme: 'http'
+		// La app se sirve como https://localhost y consume las APIs publicadas
+		// en Render por HTTPS (no hay trafico http en claro).
+		androidScheme: 'https'
 	}
 };
 

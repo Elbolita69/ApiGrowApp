@@ -1,6 +1,7 @@
 <script>
 	import { onMount } from 'svelte';
 	import { reportes } from '#lib/services/index.js';
+	import { guardarYAbrir } from '#lib/services/archivos.js';
 	import { exito, fallo } from '#lib/stores/toast.svelte.js';
 	import PageHeader from '#lib/components/PageHeader/PageHeader.svelte';
 	import AlertBox from '#lib/components/AlertBox/AlertBox.svelte';
@@ -77,15 +78,12 @@
 		error = '';
 		try {
 			const { blob, nombre } = await reportes.exportar(criterios(), formato);
-			const url = URL.createObjectURL(blob);
-			const enlace = document.createElement('a');
-			enlace.href = url;
-			enlace.download = nombre;
-			document.body.appendChild(enlace);
-			enlace.click();
-			enlace.remove();
-			URL.revokeObjectURL(url);
-			exito(`Reporte ${formato.toUpperCase()} descargado.`);
+			const accion = await guardarYAbrir(blob, nombre);
+			exito(
+				accion === 'descargado'
+					? `Reporte ${formato.toUpperCase()} descargado.`
+					: `Reporte ${formato.toUpperCase()} guardado en el dispositivo (${nombre}).`
+			);
 		} catch (e) {
 			error = e.message;
 		}
