@@ -686,3 +686,6 @@ El APK queda en `android\app\build\outputs\apk\release\app-release.apk`.
 
 La matriz de pruebas con criterios de aceptacion y resultados esta en
 `odd/informe/MATRIZ_DE_PRUEBAS.md` y en el informe tecnico.
+
+La configuracion del correo paso a paso (Gmail, Brevo o buzon local de
+pruebas) esta en `docs/GUIA_SMTP.md`.
