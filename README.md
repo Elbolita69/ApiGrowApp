@@ -452,6 +452,16 @@ El proyecto tiene dos piezas que se despliegan por separado en Render:
 
 La base de datos ya esta en Neon, asi que solo se despliega el codigo.
 
+### URLs publicadas
+
+| Pieza | URL |
+|---|---|
+| Frontend (Static Site) | <https://apiweb-26r1.onrender.com/login> |
+| API principal (FastAPI) | <https://apigrowapp.onrender.com> (`/health`, `/docs`) |
+| API auxiliar (Express) | <https://apigrowappexpress.onrender.com> (`/health`) |
+
+La app movil usa las dos APIs de esta tabla (ver *Modulo 3 - App movil*).
+
 ### 1. La API en Render (Web Service)
 
 En <https://dashboard.render.com> → **New → Web Service** → conecta el repositorio.
@@ -536,9 +546,10 @@ En Render como otro Web Service con Root Directory `express-api`, Build `npm ins
 ### Comprobacion final en produccion
 
 ```powershell
-curl.exe https://tu-api.onrender.com/health
-curl.exe -X POST -d "username=admin&password=Admin123*" https://tu-api.onrender.com/auth/login
-curl.exe https://tu-frontend.onrender.com
+curl.exe https://apigrowapp.onrender.com/health
+curl.exe -X POST -d "username=admin&password=Admin123*" https://apigrowapp.onrender.com/auth/login
+curl.exe https://apigrowappexpress.onrender.com/health
+curl.exe https://apiweb-26r1.onrender.com/login
 ```
 
 ---
@@ -571,14 +582,14 @@ repositorio actual: no se creo un proyecto nuevo.
 
 | Modulo | Donde vive | Como se ejecuta |
 |---|---|---|
-| 1. Tablero (Power BI) | `powerbi/` (modelo, KPIs y guia) + pagina `/tablero` del frontend | Reporte de Power BI incrustado por iframe |
+| 1. Tablero (Power BI) | `powerbi/` (modelo semantico y tabla de KPIs) + pagina `/tablero` del frontend | Reporte de Power BI incrustado por iframe |
 | 2. Reportes | `app/api/rutas_reportes.py`, `app/services/`, `app/repositories/reporte_repo.py` + pagina `/reportes` | Endpoints de FastAPI + pantalla SvelteKit |
 | 3. Movil (APK) | `frontend/android/` (Capacitor) | `gradlew.bat assembleRelease` |
 
 ### Variables de entorno nuevas
 
 No hay credenciales en el repositorio: todo se configura por variables de
-entorno. La plantilla completa esta en `docs/env.example.plantilla` (copiala
+entorno. La plantilla completa esta en `config/env.example.plantilla` (copiala
 sobre el archivo de variables de entorno de la raiz).
 
 | Variable | Donde | Para que sirve |
@@ -651,33 +662,85 @@ KPIs y los graficos quedan listos para publicar.
 
 ### Modulo 3 - App movil (Capacitor)
 
+La app movil consume las APIs publicadas en Render por **HTTPS**, asi que
+funciona en cualquier red (Wi-Fi o datos moviles) sin la PC encendida y sin
+configurar nada en el telefono:
+
+| Pieza | URL compilada en el APK |
+|---|---|
+| API principal | `https://apigrowapp.onrender.com` |
+| API auxiliar | `https://apigrowappexpress.onrender.com` |
+
+Las URLs estan en `frontend/vite.config.js` (`SERVIDORES_MOVIL`) y se usan con
+el modo `movil` de Vite. Para apuntar a otro servidor sin tocar el codigo,
+definir `VITE_API_URL` / `VITE_EXPRESS_URL` antes de compilar.
+
 ```powershell
 cd frontend
 npm install
-npx cap add android
 
-# Compilar la web con la URL de la API y sincronizarla con el proyecto nativo
-$env:VITE_API_URL="http://10.0.2.2:8000"   # emulador; en un telefono real, la IP de la PC en la red local
-$env:VITE_EXPRESS_URL="http://10.0.2.2:3000"
-npm run build
-npx cap copy android
+# Compilar la web con las URLs de Render y sincronizarla con el proyecto nativo
+npm run build:movil
+npx cap sync android
 
 # Firmar y compilar el APK
 cd android
 .\gradlew.bat assembleRelease
 ```
 
-El APK queda en `android\app\build\outputs\apk\release\app-release.apk`.
+El APK queda en `android\app\build\outputs\apk\release\app-release.apk` y una
+copia lista para compartir en `..\..\entregables\GrowApp-1.0.apk`.
+
+**Instalar en el telefono:** copiar el APK al celular (cable, Drive o
+WhatsApp), abrirlo y permitir *Instalar apps desconocidas* para esa aplicacion.
+
+Como resuelve la app las diferencias entre navegador y WebView:
+
+| Tema | Solucion |
+|---|---|
+| HTTPS | La app se sirve como `https://localhost` (`androidScheme: 'https'`) y `network_security_config.xml` prohibe el trafico http en claro. |
+| CORS | `main.py` autoriza el origen del WebView (`https://localhost`) y el del sitio estatico. |
+| Token | En el celular el JWT se guarda cifrado con el Android Keystore (`capacitor-secure-storage-plugin`), no en `localStorage`. Al actualizar desde un APK anterior, el token viejo se migra y se borra. |
+| PDF y Excel | El WebView no descarga archivos: se guardan en *Documentos* (`@capacitor/filesystem`) y se abren con la app instalada para ese tipo (`@capacitor-community/file-opener`). Si no hay ninguna, se ofrece compartir el archivo (`@capacitor/share`). |
+| Servidor dormido | El plan gratuito de Render apaga el servicio tras 15 minutos sin uso; el login avisa que el primer ingreso puede tardar hasta un minuto. |
+| Otro servidor | Si la app no logra conectarse, el login muestra *Configurar servidor* para escribir otra URL **https** sin recompilar. |
 
 - La firma usa `android\keystore.properties` y `android\growapp-release.keystore`,
   dos archivos **ignorados por git**. Para publicar en Play Store hay que
-  regenerar el keystore con la clave de la institucion.
-- En la app movil la URL de la API se puede cambiar sin recompilar: en la
-  pantalla de login, *Configurar servidor*.
-- El emulador de Android alcanza al servidor de la PC en `10.0.2.2`; un
-  telefono real usa la IP local de la PC (`http://192.168.x.x:8000`). En
-  produccion la API debe quedar publicada con **HTTPS** y el origen del
-  WebView (`https://localhost`) autorizado en `CORS_ORIGINS`.
+  regenerar el keystore con la clave de la institucion. Comprobar la firma con
+  `apksigner verify --print-certs app-release.apk` (debe decir
+  `CN=GrowApp Mobile`, no `Android Debug`).
+- Si el proyecto esta dentro de **OneDrive** y Gradle falla con
+  `AccessDeniedException` o `Unable to delete directory`, es OneDrive
+  sincronizando la carpeta `build`. Pausar la sincronizacion durante la
+  compilacion o mover el proyecto fuera de OneDrive.
+
+#### Publicar los modulos RA1 en Render
+
+La app movil necesita que la API de Render tenga el codigo de la rama
+`feature/abet-ra1` (endpoints `/reportes` y CORS del WebView):
+
+1. Subir la rama: `git push -u origin feature/abet-ra1`.
+2. En Render → servicio `apigrowapp` → *Settings → Branch*: elegir
+   `feature/abet-ra1` (o fusionar la rama en la que despliega el servicio).
+3. En *Environment* del mismo servicio, agregar las variables `SMTP_*` y
+   `MAIL_FROM*` de `config/env.example.plantilla` para que funcione el envio
+   por correo.
+4. Registrar los modulos `tablero` y `reportes` en la base de Neon (una sola
+   vez): `.\.venv\Scripts\python.exe scripts\actualizar_modulos_ra1.py`.
+5. Comprobar: `https://apigrowapp.onrender.com/docs` debe listar `/reportes`.
+
+### Correr el proyecto en otra PC
+
+1. Descomprimir el paquete y entrar en la carpeta `GrowApp`.
+2. Copiar `config\env.example.plantilla` sobre el archivo de variables de
+   entorno de la raiz y completar los datos de la base de datos.
+3. Crear el entorno virtual e instalar las dependencias de Python y de Node
+   (pasos completos en `INSTRUCCIONES.md`).
+4. Registrar los modulos nuevos (`tablero` y `reportes`) en la base de datos:
+   `.\.venv\Scripts\python.exe scripts\actualizar_modulos_ra1.py`.
+5. Levantar las tres piezas: la API en el puerto 8000, la API auxiliar en el
+   3000 y el frontend en el 5173.
 
 ### Pruebas de los modulos nuevos
 

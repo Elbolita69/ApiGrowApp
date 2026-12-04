@@ -39,6 +39,10 @@ documento.
 | T10 | S10, S16 | Pruebas automatizadas + matriz de pruebas (≥5 por módulo, 1 por rol) | inline | `test(ra1): matriz de pruebas y criterios de aceptacion de los tres modulos` |
 | T11 | S11 | README y `.env.example` actualizados (sin secretos) | inline | `docs(ra1): README y .env.example de dashboard, reportes y movil` |
 | T12 | S14, S15 | Informe técnico (E1), modelos y diagramas (E2), tabla de KPIs | inline | `docs(ra1): informe tecnico, diagramas y tabla de KPIs` |
+| T13 | S3, S13 | App móvil contra Render (API `https://apigrowapp.onrender.com`, Express `https://apigrowappexpress.onrender.com`) por HTTPS, sin pedir servidor; CORS del sitio estático | inline | `a58eaaa` |
+| T14 | S13 | Token en almacenamiento seguro nativo (Android Keystore) en la app móvil | inline | `a58eaaa` |
+| T15 | S13 | Descarga y apertura de PDF/Excel en el dispositivo (Filesystem + abrir con app nativa) | inline | `a58eaaa` |
+| T16 | S11, S13 | README y `.env.example` con las URLs de Render y la configuración móvil; APK recompilado | inline | `0cf8df1 + d5b906d (firma release)` |
 
 ## Log
 
@@ -51,3 +55,11 @@ documento.
 - L7 (2026-12-03, evidencia): APK release firmado (1,17 MB) instalado y ejecutado en emulador Android (API 37, 1080x2400); envío de reporte por correo verificado contra el buzón local (asunto, destinatario y dos adjuntos: PDF 15,6 kB y XLSX 15,6 kB); 129 pruebas automatizadas en verde.
 - L8 (2026-12-03, límites de las unidades de trabajo): los commits de esta actividad superan el tamaño recomendado de ~400 líneas por unidad (el módulo de reportes, el proyecto Android y la documentación se agruparon por comportamiento). El corte de unidades queda así: `feat(reportes)` (backend + pruebas), `feat(tablero,reportes)` (frontend), `feat(movil)` (Capacitor + APK) y `docs(ra1)` (informe, matriz de pruebas, README y modelo de Power BI). El equipo debe completar la trazabilidad de autoría con commits propios de los dos integrantes.
 - L9 (2026-12-03, correcciones): se corrigió un error de sintaxis SQL en el repositorio de reportes (faltaba el espacio antes de `ORDER BY`) y se unificó el conteo de filas en una sola consulta con `COUNT(*) OVER ()` (la medición mostró que el doble viaje a la base dominaba el tiempo de respuesta).
+- L10 (2026-12-04, verbatim): "Hago entrega del link del la static publicada en render 
+https://apiweb-26r1.onrender.com/login
+Ademas de la api de python en render 
+https://apigrowapp.onrender.com
+Y la api de express 
+https://apigrowappexpress.onrender.com ahi estarian ademas de eso implementa que quede bien en el celular y te pregunro que es feature/abet-ra1? ademas para lo de iframe lo hago despues y ya lo demas lo verificamos despues"
+- L11 (2026-12-04, evidencia): la API desplegada en Render no expone `/reportes` y su CORS rechaza `https://localhost` (preflight 400): corre código anterior a la rama `feature/abet-ra1`, que no está publicada en GitHub. El iframe de Power BI queda para el equipo.
+- L12 (2026-12-04, evidencia y corrección): el APK de ayer salía firmado con el certificado de debug (build.gradle buscaba `keystore.properties` en `android/app`). Corregido en `d5b906d`; el APK nuevo (1,28 MB) verifica `CN=GrowApp Mobile` con apksigner, `androidScheme: https`, 4 plugins nativos y URLs de Render. svelte-check 0 errores, pytest 129 OK. Pendiente: validar en teléfono físico tras publicar la rama en Render.
