@@ -531,9 +531,13 @@ datos para los reportes habría duplicado el modelo de roles.
 - **El correo se validó contra un buzón SMTP local**, no contra una cuenta
   institucional: el flujo (asunto, destinatario, adjuntos PDF y Excel) quedó
   capturado como evidencia, pero falta la prueba contra el SMTP real.
-- **El APK se validó en un emulador**, no en un teléfono físico: no se pudo
-  verificar el comportamiento de descargas en el WebView ni la apertura de
-  archivos en el visor de Android del usuario.
+- **El APK se validó en un emulador**, no en un teléfono físico: la app se
+  instala, se abre y renderiza correctamente (capturas en
+  `odd/informe/capturas/`), pero la validación interactiva (login y
+  navegación) no pudo completarse porque la interfaz del emulador headless de
+  la máquina de trabajo se congela (el System UI entra en ANR y el renderizado
+  se detiene). Queda pendiente en el teléfono físico, que es lo que pide la
+  guía para el video de evidencia (E6).
 - El token de sesión se guarda en el `localStorage` del WebView; para un
   despliegue real conviene usar almacenamiento seguro (plugin de Capacitor o
   `SecureStorage`).

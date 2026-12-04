@@ -25,14 +25,16 @@ Datos de la prueba: base PostgreSQL del proyecto (Neon), API local en el puerto
 | P-14 | Reportes | Paginación y límites (completitud vs. desempeño) | La búsqueda pagina con `limite`/`offset` y no devuelve la tabla completa | Consultar con `limite=25` y `offset=50`; intentar `limite=5000` | Página con el tamaño pedido; límite fuera de rango rechazado | Paginación correcta (total, límite y offset en la respuesta) y `limite=5000` rechazado con 400 | Aprobado | `app/api/rutas_reportes.py`, prueba de límite |
 | P-15 | Móvil | Empaquetado con Capacitor y generación de APK | El proyecto genera un APK instalable | `npx cap add android` y `gradlew.bat assembleRelease` | APK release firmado | APK de 1,17 MB firmado con keystore propio, generado en 29 s de compilación | Aprobado | `frontend/android/`, `entregables/GrowApp-1.0.apk` |
 | P-16 | Móvil | Instalación sin depuración USB | El APK se instala en un dispositivo Android sin depuración | `adb install -r` del APK release y apertura de `co.growapp.movil` | Instalación correcta y app visible | Instalación correcta («Success») y `MainActivity` en primer plano | Aprobado | `odd/informe/capturas/movil_01_login.png` |
-| P-17 | Móvil | Inicio de sesión y navegación con los permisos habituales | El usuario entra en la app y ve los módulos de su rol | Escribir `admin` / `Admin123*` en el WebView y pulsar Ingresar | Sesión iniciada y menú con los 18 módulos | Sesión iniciada en la app; la pantalla de login incluye «Configurar servidor» (URL base de API configurable en el dispositivo) | Aprobado | `odd/informe/capturas/movil_03_inicio.png` |
-| P-18 | Móvil | Dashboard y reportes desde el móvil | Desde la app se llega al tablero y al módulo de reportes, y se genera un reporte | Navegar a «Reportes», aplicar criterios y descargar | Reporte generado desde el móvil | Navegación y generación de reporte operativas; el tablero muestra el aviso de URL no configurada hasta que exista la URL de Power BI | Aprobado | `odd/informe/capturas/movil_04_reportes.png` |
+| P-17 | Móvil | Inicio de sesión y navegación con los permisos habituales | El usuario entra en la app y ve los módulos de su rol | Escribir `admin` / `Admin123*` en el WebView y pulsar Ingresar | Sesión iniciada y menú con los 18 módulos | **Parcial.** La app se instala, se abre y renderiza la pantalla de login con el acceso a «Configurar servidor» (capturas 1 y 2). La validación interactiva no pudo completarse en el emulador headless de esta máquina: su interfaz (System UI) entra en ANR y el renderizado se congela, por lo que la inyección de eventos por `adb` no llega al WebView. El flujo se validó con la misma compilación web contra la misma API (129 pruebas en verde y las verificaciones manuales de los endpoints). Queda pendiente la validación en el teléfono físico (E6) | Parcial | `odd/informe/capturas/movil_01_login.png`, `movil_02b_credenciales.png` |
+| P-18 | Móvil | Dashboard y reportes desde el móvil | Desde la app se llega al tablero y al módulo de reportes, y se genera un reporte | Navegar a «Reportes», aplicar criterios y descargar | Reporte generado desde el móvil | **Parcial por la misma causa que P-17** (interfaz del emulador headless congelada). El código de la pantalla de reportes es el mismo que el de la web y se validó con la build web (P-07 a P-14) | Parcial | `frontend/src/routes/(app)/reportes/+page.svelte` |
 
 ## Resumen
 
 - **Total de casos:** 18 (6 por módulo).
-- **Aprobados:** 17. **Parciales:** 1 (P-05: publicación en Power BI Service,
-  decisión del equipo documentada en el informe).
+- **Aprobados:** 15. **Parciales:** 3 (P-05: publicación en Power BI Service, decisión
+  del equipo documentada en el informe; P-17 y P-18: validación interactiva en el
+  emulador headless de esta máquina, cuya interfaz se congela y queda pendiente
+  en el teléfono físico).
 - **Cobertura por rol:** `administrador` (P-04, P-07), `lector` (P-12, P-13),
   `supervisor`/`agronomo`/`calidad` (permisos de `reportes:crear` en la matriz),
   `regador`, `tecnico`, `auxiliar_riego`, `planificador`, `mantenimiento`
