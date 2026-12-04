@@ -12,6 +12,14 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parents[2]
 load_dotenv(BASE_DIR / ".env")
 
+# Configuracion local opcional (ignorada por git) con formato KEY=VALUE.
+# Permite cargar credenciales de SMTP sin tocar el archivo de variables
+# de entorno del proyecto. Las variables ya presentes en el entorno tienen
+# prioridad: este archivo solo completa las que falten.
+CONFIG_LOCAL = BASE_DIR / "config" / "local.conf"
+if CONFIG_LOCAL.exists():
+    load_dotenv(CONFIG_LOCAL, override=False)
+
 
 class CorreoNoConfigurado(Exception):
     """El servicio SMTP no tiene credenciales completas en el entorno."""

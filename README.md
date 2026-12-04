@@ -689,3 +689,6 @@ La matriz de pruebas con criterios de aceptacion y resultados esta en
 
 La configuracion del correo paso a paso (Gmail, Brevo o buzon local de
 pruebas) esta en `docs/GUIA_SMTP.md`.
+
+Los pasos exactos para construir el tablero en Power BI Desktop estan en
+`powerbi/PASOS_POWER_BI.md`.

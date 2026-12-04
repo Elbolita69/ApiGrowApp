@@ -17,6 +17,9 @@ frontend/build/
 frontend/.vite/
 npm-debug.log*
 
+# Configuracion local con credenciales (nunca se versiona)
+config/local.conf
+
 # Proyecto Android (Capacitor)
 frontend/android/local.properties
 frontend/android/keystore.properties
