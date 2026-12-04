@@ -87,7 +87,6 @@ class _DbFalsa:
 
 
 class RepoFalso:
-    """Doble del repositorio: no toca la base de datos real."""
 
     def __init__(self) -> None:
         self.filtros: FiltrosReporte | None = None

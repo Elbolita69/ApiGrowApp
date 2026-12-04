@@ -12,28 +12,20 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parents[2]
 load_dotenv(BASE_DIR / ".env")
 
-# Configuracion local opcional (ignorada por git) con formato KEY=VALUE.
-# Permite cargar credenciales de SMTP sin tocar el archivo de variables
-# de entorno del proyecto. Las variables ya presentes en el entorno tienen
-# prioridad: este archivo solo completa las que falten.
 CONFIG_LOCAL = BASE_DIR / "config" / "local.conf"
 if CONFIG_LOCAL.exists():
     load_dotenv(CONFIG_LOCAL, override=False)
 
 
 class CorreoNoConfigurado(Exception):
-    """El servicio SMTP no tiene credenciales completas en el entorno."""
+    pass
 
 
 class ErrorEnvioCorreo(Exception):
-    """Fallo al entregar el correo al servidor SMTP."""
+    pass
 
 
 def configuracion_smtp() -> dict:
-    """Lee la configuracion SMTP exclusivamente de variables de entorno.
-
-    Nunca se registran ni devuelven las credenciales en los mensajes de error.
-    """
     host = os.getenv("SMTP_HOST", "").strip()
     usuario = os.getenv("SMTP_USER", "").strip()
     clave = os.getenv("SMTP_PASSWORD", "")
@@ -68,10 +60,6 @@ def enviar_correo(
     cuerpo: str,
     adjuntos: Optional[list[tuple[str, bytes, str]]] = None,
 ) -> None:
-    """Envia un correo con adjuntos usando el SMTP configurado en el entorno.
-
-    adjuntos: lista de tuplas (nombre_archivo, contenido_bytes, content_type).
-    """
     config = configuracion_smtp()
     mensaje = EmailMessage()
     mensaje["Subject"] = asunto

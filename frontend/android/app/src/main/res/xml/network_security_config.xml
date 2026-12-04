@@ -1,12 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-    Politica de red de la app movil.
 
-    En desarrollo la API se alcanza por HTTP en la red local (emulador 10.0.2.2 o
-    IP local de la PC), por eso se permite trafico cleartext. Para produccion
-    debe cambiarse cleartextTrafficPermitted a "false" y servirse la API con
-    HTTPS (requisito de seguridad del modulo movil).
--->
 <network-security-config>
     <base-config cleartextTrafficPermitted="true">
         <trust-anchors>

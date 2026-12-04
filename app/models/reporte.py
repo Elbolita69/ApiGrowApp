@@ -21,11 +21,6 @@ def rango_maximo_dias() -> int:
 
 
 class FiltrosReporte(BaseModel):
-    """Criterios de busqueda del modulo de reportes.
-
-    Se validan aqui los limites del documento: rangos de fecha coherentes,
-    paginación acotada y rango maximo de dias consultable.
-    """
 
     tipo: TipoReporte = "lecturas"
     fecha_desde: Optional[date] = None
@@ -62,7 +57,6 @@ class FiltrosReporte(BaseModel):
         return limpio or None
 
     def fechas_resueltas(self) -> tuple[date, date]:
-        """Devuelve el rango efectivo: por defecto, los ultimos 30 dias."""
         hoy = date.today()
         if self.fecha_desde is None and self.fecha_hasta is None:
             return hoy - timedelta(days=DIAS_POR_DEFECTO), hoy
@@ -85,7 +79,6 @@ class FiltrosReporte(BaseModel):
 
 
 class EnvioReporte(BaseModel):
-    """Solicitud de envio del reporte por correo."""
 
     tipo: TipoReporte = "lecturas"
     destinatario: EmailStr

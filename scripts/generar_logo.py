@@ -1,7 +1,3 @@
-"""Genera el logo corporativo usado en los encabezados de los reportes.
-
-Uso: ./.venv/Scripts/python.exe -m scripts.generar_logo
-"""
 
 from __future__ import annotations
 
@@ -38,7 +34,6 @@ def generar() -> Path:
     imagen = Image.new("RGB", (ANCHO, ALTO), "white")
     dibujo = ImageDraw.Draw(imagen)
 
-    # Hoja: dos triangulos que forman una planta estilizada.
     dibujo.polygon(
         [(38, 78), (38, 34), (92, 54)], fill=VERDE, outline=VERDE_OSCURO, width=2
     )

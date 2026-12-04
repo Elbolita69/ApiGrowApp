@@ -442,8 +442,6 @@ datos para los reportes habría duplicado el modelo de roles.
   `scripts/generar_modelo_powerbi.py` (reproducible y versionado).
 - `powerbi/KPIS.md`: tabla de KPIs (nombre, fórmula, fuente, periodo, gráfico
   asociado), 6 gráficos con su pregunta de negocio y 2 filtros con su efecto.
-- `powerbi/GUIA.md`: procedimiento para abrir el modelo en Power BI Desktop,
-  construir la página y publicar.
 - `frontend/src/routes/(app)/tablero/+page.svelte`: iframe del reporte, control
   por el permiso `tablero:ver` y aviso cuando falta configurar la URL.
 
@@ -566,8 +564,7 @@ datos para los reportes habría duplicado el modelo de roles.
   (specs, tareas y bitácora).
 - `odd/informe/MATRIZ_DE_PRUEBAS.md` — matriz de pruebas y criterios de
   aceptación.
-- `powerbi/KPIS.md` y `powerbi/GUIA.md` — modelo de KPIs y procedimiento de
-  construcción del tablero.
+- `powerbi/KPIS.md` — modelo de KPIs, gráficos y filtros del tablero.
 - Documentación oficial: FastAPI, SvelteKit, Capacitor, reportlab, openpyxl,
   Power BI (modelo semántico TMDL/TMSL y conector PostgreSQL).
 
@@ -577,7 +574,6 @@ datos para los reportes habría duplicado el modelo de roles.
 
 - **Anexo A — Tabla de KPIs**: `powerbi/KPIS.md`.
 - **Anexo B — Modelos y diagramas**: sección 2 (ER, flujo de datos, arquitectura)
-  y `powerbi/GUIA.md`.
 - **Anexo C — Matriz de pruebas**: `odd/informe/MATRIZ_DE_PRUEBAS.md`.
 - **Anexo D — Consultas SQL del módulo de reportes**: `README.md`, sección
   «Modulo 2 - Reportes».

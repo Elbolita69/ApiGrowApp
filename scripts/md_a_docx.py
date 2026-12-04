@@ -1,12 +1,3 @@
-"""Convierte el informe técnico (Markdown) a Word (.docx).
-
-Uso:
-    ./.venv/Scripts/python.exe scripts/md_a_docx.py odd/informe/INFORME_TECNICO_RA1.md odd/informe/INFORME_TECNICO_RA1.docx
-
-Soporta: títulos (#..######), párrafos, listas (- y 1.), tablas de Markdown,
-bloques de código y líneas de separación. El texto en negrita (**x**) y en
-código (`x`) se conserva con formato.
-"""
 
 from __future__ import annotations
 
@@ -23,7 +14,6 @@ GRIS = RGBColor(0x5F, 0x63, 0x68)
 
 
 def _partes(texto: str) -> list[tuple[str, bool, bool]]:
-    """Divide el texto en (fragmento, en_negrita, en_codigo)."""
     partes: list[tuple[str, bool, bool]] = []
     posicion = 0
     patron = re.compile(r"(\*\*.+?\*\*|`.+?`)")

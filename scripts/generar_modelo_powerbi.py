@@ -1,17 +1,3 @@
-"""Genera el modelo semantico de Power BI para el tablero de GrowApp.
-
-Produce tres artefactos a partir de una sola especificacion:
-
-- powerbi/GrowApp.SemanticModel/model.bim  (TMSL / DataModelSchema)
-- powerbi/GrowApp.SemanticModel/definition/model.tmdl (TMDL)
-- powerbi/KPIS.md (tabla de KPIs: nombre, formula, fuente, periodo, grafico)
-
-Uso: ./.venv/Scripts/python.exe scripts/generar_modelo_powerbi.py
-
-El origen de datos es PostgreSQL en la nube (Neon): la conexion se configura
-en Power BI Desktop con los parametros del proyecto, sin credenciales en el
-repositorio.
-"""
 
 from __future__ import annotations
 
@@ -23,9 +9,6 @@ DESTINO = RAIZ / "powerbi"
 MODELO_BIM = DESTINO / "GrowApp.SemanticModel" / "model.bim"
 MODELO_TMDL = DESTINO / "GrowApp.SemanticModel" / "definition" / "model.tmdl"
 
-# --------------------------------------------------------------------------
-# Definicion del modelo: tablas, columnas, relaciones y medidas.
-# --------------------------------------------------------------------------
 
 TABLAS = [
     {
@@ -171,7 +154,6 @@ MEDIDAS = [
     },
 ]
 
-# KPIs del tablero: nombre, formula, fuente, periodo y grafico asociado.
 KPIS = [
     (
         "KPI 1. Temperatura promedio",
@@ -283,7 +265,6 @@ def _m_consulta(nombre_tabla: str) -> str:
 
 
 def _particiones() -> dict:
-    """Particiones (consultas M) por tabla, indexadas por tabla."""
     tablas = {}
     for tabla in TABLAS:
         tablas[tabla["nombre"]] = {

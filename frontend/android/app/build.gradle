@@ -23,8 +23,6 @@ android {
         }
     }
     signingConfigs {
-        // Firma de release: las credenciales viven en android/keystore.properties
-        // (archivo ignorado por git). Sin ese archivo se usa la firma de debug.
         if (file('keystore.properties').exists()) {
             def props = new Properties()
             file('keystore.properties').withInputStream { props.load(it) }

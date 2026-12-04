@@ -632,8 +632,9 @@ Los dos modulos nuevos (`tablero` y `reportes`) se registran en la base con:
 
 ### Modulo 1 - Tablero (Power BI)
 
-1. Construir el reporte siguiendo `powerbi/GUIA.md` (el modelo semantico con
-   las 4 medidas KPI ya esta generado en `powerbi/`).
+1. Construir el reporte con el modelo semantico de `powerbi/` (8 tablas, 8
+   relaciones y las 4 medidas KPI; se regenera con
+   `scripts/generar_modelo_powerbi.py`).
 2. Publicar el reporte y copiar la URL de incrustacion.
 3. Cargarla en el archivo de variables de entorno del frontend:
 
@@ -687,8 +688,4 @@ El APK queda en `android\app\build\outputs\apk\release\app-release.apk`.
 La matriz de pruebas con criterios de aceptacion y resultados esta en
 `odd/informe/MATRIZ_DE_PRUEBAS.md` y en el informe tecnico.
 
-La configuracion del correo paso a paso (Gmail, Brevo o buzon local de
-pruebas) esta en `docs/GUIA_SMTP.md`.
 
-Los pasos exactos para construir el tablero en Power BI Desktop estan en
-`powerbi/PASOS_POWER_BI.md`.

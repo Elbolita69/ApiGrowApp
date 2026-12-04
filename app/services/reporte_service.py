@@ -87,7 +87,6 @@ def _estilos() -> dict:
 
 
 class _CanvasNumerado(canvas_pdf.Canvas):
-    """Canvas que escribe el pie con 'Página X de Y' en todas las paginas."""
 
     def __init__(self, *args, **kwargs):
         self.usuario = kwargs.pop("usuario", "")
@@ -143,11 +142,6 @@ def generar_pdf(
     usuario: str,
     generado: Optional[datetime] = None,
 ) -> bytes:
-    """Genera el reporte en PDF con formato corporativo.
-
-    Encabezado con logo y titulo, pie con paginacion, fecha de generacion y
-    usuario solicitante. No se expone ningun identificador interno.
-    """
     generado = generado or datetime.now()
     estilos = _estilos()
     buffer = io.BytesIO()
@@ -254,7 +248,6 @@ def generar_excel(
     usuario: str,
     generado: Optional[datetime] = None,
 ) -> bytes:
-    """Genera el reporte en Excel con encabezado fijo, autofiltro y pie."""
     generado = generado or datetime.now()
     libro = Workbook()
     hoja = libro.active

@@ -1,9 +1,3 @@
-"""Registra en la base de datos los modulos nuevos de la medicion RA1.
-
-Ejecutar con: ./.venv/Scripts/python.exe scripts/actualizar_modulos_ra1.py
-
-Es idempotente: se puede volver a ejecutar sin duplicar filas.
-"""
 
 from __future__ import annotations
 
@@ -39,7 +33,6 @@ EDITAN = ["administrador", "supervisor", "agronomo"]
 
 
 def ejecutar(db: Database, sql: str, params=None) -> None:
-    """Ejecuta una sentencia de escritura (Database.consultar es solo lectura)."""
     with db.get_connection() as conn:
         with conn.cursor() as cur:
             cur.execute(sql, params)

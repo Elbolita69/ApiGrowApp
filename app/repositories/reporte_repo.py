@@ -29,8 +29,6 @@ COLUMNAS_ALERTAS = [
     {"clave": "fecha_alerta", "etiqueta": "Fecha de la alerta"},
 ]
 
-# Lecturas: sensor_readings + sensors + greenhouses + crop_batches + crops (5 tablas).
-# El LATERAL evita multiplicar filas cuando un invernadero tiene varios lotes.
 SQL_LECTURAS = """
     SELECT g.nombre AS invernadero,
            s.nombre AS sensor,
@@ -53,7 +51,6 @@ SQL_LECTURAS = """
     WHERE sr.estado = TRUE AND s.estado = TRUE AND g.estado = TRUE
 """
 
-# Alertas: alerts + greenhouses + sensors (3 tablas).
 SQL_ALERTAS = """
     SELECT g.nombre AS invernadero,
            COALESCE(s.nombre, 'Sin sensor') AS sensor,
@@ -72,7 +69,6 @@ SQL_ALERTAS = """
 
 
 def _normalizar(valor: Any) -> Any:
-    """Convierte tipos de Postgres a tipos serializables en JSON."""
     if isinstance(valor, Decimal):
         return float(valor)
     if isinstance(valor, (date,)):
@@ -81,11 +77,6 @@ def _normalizar(valor: Any) -> Any:
 
 
 class ReporteRepository:
-    """Consultas del modulo de reportes.
-
-    Las filas devueltas solo contienen valores descriptivos: ningun
-    identificador interno de las tablas-base se expone en la salida.
-    """
 
     def __init__(self) -> None:
         self.db = Database()
@@ -138,11 +129,6 @@ class ReporteRepository:
         return int(filas[0].get("total") or 0)
 
     def consultar(self, filtros: FiltrosReporte, con_total: bool = False) -> list[dict]:
-        """Devuelve las filas del reporte.
-
-        con_total=True agrega el total de filas coincidentes en la misma
-        consulta (COUNT(*) OVER ()), evitando un segundo viaje a la base.
-        """
         sql, params = self._sql_base(filtros)
         if con_total:
             sql = f"SELECT sub.*, COUNT(*) OVER () AS _total FROM ({sql}) AS sub"
@@ -165,7 +151,6 @@ class ReporteRepository:
         return resultado
 
     def total_de(self, filas: Optional[list[dict]] = None) -> int:
-        """Total de filas coincidentes de la ultima consulta con con_total=True."""
         return int(self.ultimo_total or 0)
 
     def columnas(self, filtros: FiltrosReporte) -> list[dict]:

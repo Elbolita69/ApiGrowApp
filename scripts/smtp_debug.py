@@ -1,16 +1,3 @@
-"""Buzon SMTP local de pruebas.
-
-Levanta un servidor SMTP que acepta cualquier credencial y guarda cada
-mensaje recibido en `odd/informe/correos/` (asunto, destinatario y archivos
-adjuntos). Sirve para evidenciar el flujo de envio de reportes sin usar una
-cuenta externa.
-
-Uso (en una terminal):
-    ./.venv/Scripts/python.exe scripts/smtp_debug.py
-
-Con variables SMTP_HOST=127.0.0.1, SMTP_PORT=1025, SMTP_USER=demo y
-SMTP_PASSWORD=demo, el endpoint POST /reportes/enviar entrega el correo aqui.
-"""
 
 from __future__ import annotations
 
@@ -86,7 +73,6 @@ async def main() -> None:
 
 
 def _autenticar(*args, **kwargs):
-    """El buzon de pruebas acepta cualquier credencial."""
     return "235 Authentication successful"
 
 
