@@ -1,7 +1,0 @@
-De: demo@growapp.local
-Para: auditoria@ejemplo.com
-Asunto: GrowApp - Reporte de lecturas de sensores (01/10/2026 a 01/12/2026)
-Adjuntos: reporte_lecturas.pdf (15600 bytes), reporte_lecturas.xlsx (15629 bytes)
-
-Sequela el reporte 'Reporte de lecturas de sensores' del periodo 01/10/2026 a 01/12/2026, generado a solicitud de admin. Se adjunta el archivo en formato PDF, XLSX.
-

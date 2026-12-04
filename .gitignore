@@ -43,3 +43,11 @@ __MACOSX/
 
 # Seguimiento interno de trabajo (no se versiona)
 odd/
+
+# Material local de la entrega (no se versiona)
+powerbi/KPIS.md
+config/
+docs/informe/
+scripts/
+PARCIAL II*.docx
+INSTRUCCIONES.md

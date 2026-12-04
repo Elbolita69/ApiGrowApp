@@ -4,6 +4,13 @@ API REST y panel web para la gestion de invernaderos inteligentes (cultivos, sen
 
 > Este proyecto fue migrado desde macOS y esta verificado para ejecutarse en **Windows 10/11**. No hay scripts de bash ni rutas tipo `/Users/...`: todos los comandos son multiplataforma y se ejecutan con `python -m ...` y `npm run ...`.
 
+## Descargar la app movil
+
+[**Descargar GrowApp-1.0.apk**](https://github.com/Elbolita69/ApiGrowApp/raw/main/apk/GrowApp-1.0.apk)
+(Android 8 o superior). Abrir el archivo en el celular y permitir *Instalar
+apps desconocidas*. Si habia una version anterior instalada, desinstalarla
+primero. La app se conecta sola a la API publicada en Render.
+
 ## Tabla de Contenidos
 
 1. [Autores](#autores)
@@ -589,8 +596,8 @@ repositorio actual: no se creo un proyecto nuevo.
 ### Variables de entorno nuevas
 
 No hay credenciales en el repositorio: todo se configura por variables de
-entorno. La plantilla completa esta en `config/env.example.plantilla` (copiala
-sobre el archivo de variables de entorno de la raiz).
+entorno. Ademas de las de `.env.example`, la API usa estas variables en el
+archivo `.env` de la raiz:
 
 | Variable | Donde | Para que sirve |
 |---|---|---|
@@ -635,17 +642,13 @@ LEFT JOIN sensors s ON s.id = a.sensor_id
 WHERE a.estado = TRUE AND g.estado = TRUE;
 ```
 
-Los dos modulos nuevos (`tablero` y `reportes`) se registran en la base con:
-
-```powershell
-.\.venv\Scripts\python.exe scripts\actualizar_modulos_ra1.py
-```
+Los dos modulos nuevos (`tablero` y `reportes`) y sus permisos por rol ya
+vienen en `schema.sql`.
 
 ### Modulo 1 - Tablero (Power BI)
 
 1. Construir el reporte con el modelo semantico de `powerbi/` (8 tablas, 8
-   relaciones y las 4 medidas KPI; se regenera con
-   `scripts/generar_modelo_powerbi.py`).
+   relaciones y las 4 medidas KPI).
 2. Publicar el reporte y copiar la URL de incrustacion.
 3. Cargarla en el archivo de variables de entorno del frontend:
 
@@ -727,21 +730,22 @@ La app movil necesita que la API de Render tenga el codigo de la rama
 2. En Render → servicio `apigrowapp` → *Settings → Branch*: elegir
    `feature/abet-ra1` (o fusionar la rama en la que despliega el servicio).
 3. En *Environment* del mismo servicio, agregar las variables `SMTP_*` y
-   `MAIL_FROM*` de `config/env.example.plantilla` para que funcione el envio
-   por correo.
+   `MAIL_FROM*` (ver *Variables de entorno nuevas*) para que funcione el
+   envio por correo.
 4. Registrar los modulos `tablero` y `reportes` en la base de Neon (una sola
-   vez): `.\.venv\Scripts\python.exe scripts\actualizar_modulos_ra1.py`.
+   vez) con las sentencias de `schema.sql` que los insertan en `modulo` y
+   `moduloxrol`.
 5. Comprobar: `https://apigrowapp.onrender.com/docs` debe listar `/reportes`.
 
 ### Correr el proyecto en otra PC
 
 1. Descomprimir el paquete y entrar en la carpeta `GrowApp`.
-2. Copiar `config\env.example.plantilla` sobre el archivo de variables de
-   entorno de la raiz y completar los datos de la base de datos.
+2. Copiar `.env.example` como `.env` en la raiz y completar los datos de la
+   base de datos y del correo.
 3. Crear el entorno virtual e instalar las dependencias de Python y de Node
-   (pasos completos en `INSTRUCCIONES.md`).
-4. Registrar los modulos nuevos (`tablero` y `reportes`) en la base de datos:
-   `.\.venv\Scripts\python.exe scripts\actualizar_modulos_ra1.py`.
+   (ver *Instalacion paso a paso en Windows*).
+4. Cargar `schema.sql` en la base de datos (incluye los modulos `tablero` y
+   `reportes`).
 5. Levantar las tres piezas: la API en el puerto 8000, la API auxiliar en el
    3000 y el frontend en el 5173.
 
@@ -751,7 +755,7 @@ La app movil necesita que la API de Render tenga el codigo de la rama
 .\.venv\Scripts\python.exe -m pytest tests\ -q
 ```
 
-La matriz de pruebas con criterios de aceptacion y resultados esta en
-`docs/informe/MATRIZ_DE_PRUEBAS.md` y en el informe tecnico.
+La matriz de pruebas con criterios de aceptacion y resultados esta en el
+informe tecnico.
 
 
