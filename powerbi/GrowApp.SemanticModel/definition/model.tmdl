@@ -250,21 +250,21 @@ model GrowApp
 		"""
 
 	table medidas
-		measure 'KPI Temperatura promedio' = VAR Temperaturas =
-    FILTER(
-        VALUES('sensor_readings'[valor]),
+		measure 'KPI Temperatura promedio' = VAR Resultado =
+    CALCULATE(
+        AVERAGE('sensor_readings'[valor]),
         'sensors'[tipo] = "temperatura"
     )
 RETURN
-    DIVIDE(AVERAGE(Temperaturas), 1)
+    DIVIDE(Resultado, 1)
 			formatString: 0.0
-		measure 'KPI Humedad promedio' = VAR Humedades =
-    FILTER(
-        VALUES('sensor_readings'[valor]),
+		measure 'KPI Humedad promedio' = VAR Resultado =
+    CALCULATE(
+        AVERAGE('sensor_readings'[valor]),
         'sensors'[tipo] = "humedad"
     )
 RETURN
-    DIVIDE(AVERAGE(Humedades), 1)
+    DIVIDE(Resultado, 1)
 			formatString: 0.0
 		measure 'KPI Alertas activas' = CALCULATE(
     COUNTROWS('alerts'),

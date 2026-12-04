@@ -122,13 +122,13 @@ MEDIDAS = [
     {
         "nombre": "KPI Temperatura promedio",
         "dax": (
-            "VAR Temperaturas =\n"
-            "    FILTER(\n"
-            "        VALUES('sensor_readings'[valor]),\n"
+            "VAR Resultado =\n"
+            "    CALCULATE(\n"
+            "        AVERAGE('sensor_readings'[valor]),\n"
             "        'sensors'[tipo] = \"temperatura\"\n"
             "    )\n"
             "RETURN\n"
-            "    DIVIDE(AVERAGE(Temperaturas), 1)"
+            "    DIVIDE(Resultado, 1)"
         ),
         "formato": "0.0",
         "descripcion": "Promedio de las lecturas de temperatura de los sensores.",
@@ -136,13 +136,13 @@ MEDIDAS = [
     {
         "nombre": "KPI Humedad promedio",
         "dax": (
-            "VAR Humedades =\n"
-            "    FILTER(\n"
-            "        VALUES('sensor_readings'[valor]),\n"
+            "VAR Resultado =\n"
+            "    CALCULATE(\n"
+            "        AVERAGE('sensor_readings'[valor]),\n"
             "        'sensors'[tipo] = \"humedad\"\n"
             "    )\n"
             "RETURN\n"
-            "    DIVIDE(AVERAGE(Humedades), 1)"
+            "    DIVIDE(Resultado, 1)"
         ),
         "formato": "0.0",
         "descripcion": "Promedio de las lecturas de humedad de los sensores.",

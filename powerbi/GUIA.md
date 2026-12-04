@@ -69,25 +69,34 @@ Power BI Desktop ya está instalado en esta máquina
 
 ```DAX
 KPI Temperatura promedio =
-VAR Temperaturas =
-    FILTER(
-        VALUES('sensor_readings'[valor]),
+VAR Resultado =
+    CALCULATE(
+        AVERAGE('sensor_readings'[valor]),
         'sensors'[tipo] = "temperatura"
     )
 RETURN
-    DIVIDE(AVERAGE(Temperaturas), 1)
+    DIVIDE(Resultado, 1)
 ```
 
 ```DAX
 KPI Humedad promedio =
-VAR Humedades =
-    FILTER(
-        VALUES('sensor_readings'[valor]),
+VAR Resultado =
+    CALCULATE(
+        AVERAGE('sensor_readings'[valor]),
         'sensors'[tipo] = "humedad"
     )
 RETURN
-    DIVIDE(AVERAGE(Humedades), 1)
+    DIVIDE(Resultado, 1)
 ```
+
+> Si al importar desde PostgreSQL las tablas quedaron con el esquema en el
+> nombre (`public sensors`, `public sensor_readings`, ...), reescribí los
+> nombres de tabla en las medidas con el prefijo que muestre tu reporte.
+>
+> Nota sobre `AVERAGE`: acepta **solo una referencia de columna**, no una tabla
+> variable. Por eso el filtro se aplica con `CALCULATE` (que propaga el filtro
+> por la relacion `sensor_readings[sensor_id] -> sensors[id]`) en lugar de
+> `AVERAGE(VALUES(...))`.
 
 ```DAX
 KPI Alertas activas =

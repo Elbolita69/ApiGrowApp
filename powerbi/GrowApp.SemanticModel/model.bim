@@ -396,7 +396,7 @@
         "measures": [
           {
             "name": "KPI Temperatura promedio",
-            "expression": "VAR Temperaturas =\n    FILTER(\n        VALUES('sensor_readings'[valor]),\n        'sensors'[tipo] = \"temperatura\"\n    )\nRETURN\n    DIVIDE(AVERAGE(Temperaturas), 1)",
+            "expression": "VAR Resultado =\n    CALCULATE(\n        AVERAGE('sensor_readings'[valor]),\n        'sensors'[tipo] = \"temperatura\"\n    )\nRETURN\n    DIVIDE(Resultado, 1)",
             "formatString": "0.0",
             "description": "Promedio de las lecturas de temperatura de los sensores."
           }
@@ -407,7 +407,7 @@
         "measures": [
           {
             "name": "KPI Humedad promedio",
-            "expression": "VAR Humedades =\n    FILTER(\n        VALUES('sensor_readings'[valor]),\n        'sensors'[tipo] = \"humedad\"\n    )\nRETURN\n    DIVIDE(AVERAGE(Humedades), 1)",
+            "expression": "VAR Resultado =\n    CALCULATE(\n        AVERAGE('sensor_readings'[valor]),\n        'sensors'[tipo] = \"humedad\"\n    )\nRETURN\n    DIVIDE(Resultado, 1)",
             "formatString": "0.0",
             "description": "Promedio de las lecturas de humedad de los sensores."
           }
