@@ -25,6 +25,9 @@
 		"#lib/*": "./src/lib/*"
 	},
 	"dependencies": {
+		"@capacitor/android": "^9.0.0",
+		"@capacitor/cli": "^9.0.0",
+		"@capacitor/core": "^9.0.0",
 		"datatables.net": "^3.1.5",
 		"datatables.net-bs5": "^3.1.5"
 	}

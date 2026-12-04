@@ -92,12 +92,12 @@ class RepoFalso:
     def __init__(self) -> None:
         self.filtros: FiltrosReporte | None = None
 
-    def consultar(self, filtros):
+    def consultar(self, filtros, con_total=False):
         self.filtros = filtros
         return FILAS_ALERTAS if filtros.tipo == "alertas" else FILAS_LECTURAS
 
-    def contar(self, filtros):
-        return len(FILAS_ALERTAS if filtros.tipo == "alertas" else FILAS_LECTURAS)
+    def total_de(self, filas=None):
+        return len(FILAS_ALERTAS if self.filtros.tipo == "alertas" else FILAS_LECTURAS)
 
     def columnas(self, filtros):
         return COLUMNAS_ALERTAS if filtros.tipo == "alertas" else COLUMNAS_LECTURAS

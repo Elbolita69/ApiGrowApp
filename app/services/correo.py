@@ -39,6 +39,7 @@ def configuracion_smtp() -> dict:
     except ValueError:
         puerto = 587
     seguro = os.getenv("SMTP_SECURE", "false").strip().lower() == "true"
+    iniciar_tls = os.getenv("SMTP_STARTTLS", "true").strip().lower() != "false"
     remitente = os.getenv("MAIL_FROM", usuario).strip()
     nombre_remitente = os.getenv("MAIL_FROM_NAME", "GrowApp").strip()
     return {
@@ -47,6 +48,7 @@ def configuracion_smtp() -> dict:
         "usuario": usuario,
         "clave": clave,
         "seguro": seguro,
+        "iniciar_tls": iniciar_tls,
         "remitente": remitente,
         "nombre_remitente": nombre_remitente,
     }
@@ -83,7 +85,7 @@ def enviar_correo(
             servidor = smtplib.SMTP(config["host"], config["puerto"], timeout=30)
         with servidor:
             servidor.ehlo()
-            if not config["seguro"]:
+            if not config["seguro"] and config["iniciar_tls"]:
                 servidor.starttls()
                 servidor.ehlo()
             servidor.login(config["usuario"], config["clave"])

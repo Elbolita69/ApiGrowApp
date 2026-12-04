@@ -17,6 +17,20 @@ frontend/build/
 frontend/.vite/
 npm-debug.log*
 
+# Proyecto Android (Capacitor)
+frontend/android/local.properties
+frontend/android/keystore.properties
+frontend/android/*.keystore
+frontend/android/.gradle/
+frontend/android/app/build/
+frontend/android/build/
+frontend/android/app/src/main/assets/public/
+frontend/android/app/src/main/assets/capacitor.config.json
+frontend/android/app/src/main/assets/capacitor.plugins.json
+frontend/android/capacitor.settings.gradle
+frontend/android/app/capacitor.build.gradle
+frontend/android/capacitor.settings.gradle
+
 .DS_Store
 Thumbs.db
 __MACOSX/

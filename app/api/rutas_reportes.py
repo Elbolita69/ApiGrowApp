@@ -83,10 +83,11 @@ def buscar_reportes(
         limite,
         offset,
     )
-    filas = repo.consultar(filtros)
+    filas = repo.consultar(filtros, con_total=True)
+    total = repo.total_de(filas)
     return {
         "tipo": filtros.tipo,
-        "total": repo.contar(filtros),
+        "total": total,
         "limite": filtros.limite,
         "offset": filtros.offset,
         "columnas": repo.columnas(filtros),

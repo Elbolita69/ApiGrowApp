@@ -89,6 +89,7 @@ class ReporteRepository:
 
     def __init__(self) -> None:
         self.db = Database()
+        self.ultimo_total = 0
 
     def _condiciones(self, filtros: FiltrosReporte) -> tuple[str, list[Any]]:
         desde, hasta = filtros.fechas_resueltas()
@@ -136,16 +137,36 @@ class ReporteRepository:
             return 0
         return int(filas[0].get("total") or 0)
 
-    def consultar(self, filtros: FiltrosReporte) -> list[dict]:
+    def consultar(self, filtros: FiltrosReporte, con_total: bool = False) -> list[dict]:
+        """Devuelve las filas del reporte.
+
+        con_total=True agrega el total de filas coincidentes en la misma
+        consulta (COUNT(*) OVER ()), evitando un segundo viaje a la base.
+        """
         sql, params = self._sql_base(filtros)
+        if con_total:
+            sql = f"SELECT sub.*, COUNT(*) OVER () AS _total FROM ({sql}) AS sub"
         orden = (
-            "ORDER BY fecha_lectura DESC, sensor ASC"
+            " ORDER BY fecha_lectura DESC, sensor ASC"
             if filtros.tipo == "lecturas"
-            else "ORDER BY fecha_alerta DESC, invernadero ASC"
+            else " ORDER BY fecha_alerta DESC, invernadero ASC"
         )
         paginacion = f" LIMIT {filtros.limite} OFFSET {filtros.offset};"
         filas = self.db.consultar(sql + orden + paginacion, params)
-        return [{clave: _normalizar(valor) for clave, valor in fila.items()} for fila in filas]
+        resultado = []
+        total = 0
+        for indice, fila in enumerate(filas):
+            limpia = {clave: _normalizar(valor) for clave, valor in fila.items()}
+            if indice == 0 and "_total" in limpia:
+                total = int(limpia.get("_total") or 0)
+            limpia.pop("_total", None)
+            resultado.append(limpia)
+        self.ultimo_total = total
+        return resultado
+
+    def total_de(self, filas: Optional[list[dict]] = None) -> int:
+        """Total de filas coincidentes de la ultima consulta con con_total=True."""
+        return int(self.ultimo_total or 0)
 
     def columnas(self, filtros: FiltrosReporte) -> list[dict]:
         return COLUMNAS_LECTURAS if filtros.tipo == "lecturas" else COLUMNAS_ALERTAS

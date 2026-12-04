@@ -53,6 +53,10 @@ app.add_middleware(
         "http://localhost:5173",
         "http://localhost:4173",
         "http://127.0.0.1:5173",
+        # Origen de la app movil (Capacitor / Android WebView)
+        "http://localhost",
+        "https://localhost",
+        "capacitor://localhost",
     ]
     + [o for o in os.getenv("CORS_ORIGINS", "").split(",") if o],
     allow_credentials=True,
