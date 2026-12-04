@@ -20,6 +20,7 @@ API REST y panel web para la gestion de invernaderos inteligentes (cultivos, sen
 12. [Pruebas](#pruebas)
 13. [Despliegue](#despliegue)
 14. [Reglas de negocio implementadas](#reglas-de-negocio-implementadas)
+15. [Modulos de la medicion RA1 (tablero, reportes y movil)](#modulos-de-la-medicion-ra1-tablero-reportes-y-movil)
 
 ---
 
@@ -559,3 +560,129 @@ curl.exe https://tu-frontend.onrender.com
 | JWT y redireccion por rol | `app/core/auth.py`, `moduloxrol` |
 | Reflejo de procesos entre roles | matriz de permisos en `moduloxrol` |
 | El asistente nunca muestra SQL | `app/core/asistente.py` |
+
+---
+
+## Modulos de la medicion RA1 (tablero, reportes y movil)
+
+Ampliacion del sistema exigida por la guia de actividad de medicion
+(`PROPUESTA_RA1.docx`). Todo el trabajo esta en la rama `feature/abet-ra1` del
+repositorio actual: no se creo un proyecto nuevo.
+
+| Modulo | Donde vive | Como se ejecuta |
+|---|---|---|
+| 1. Tablero (Power BI) | `powerbi/` (modelo, KPIs y guia) + pagina `/tablero` del frontend | Reporte de Power BI incrustado por iframe |
+| 2. Reportes | `app/api/rutas_reportes.py`, `app/services/`, `app/repositories/reporte_repo.py` + pagina `/reportes` | Endpoints de FastAPI + pantalla SvelteKit |
+| 3. Movil (APK) | `frontend/android/` (Capacitor) | `gradlew.bat assembleRelease` |
+
+### Variables de entorno nuevas
+
+No hay credenciales en el repositorio: todo se configura por variables de
+entorno. La plantilla completa esta en `docs/env.example.plantilla` (copiala
+sobre el archivo de variables de entorno de la raiz).
+
+| Variable | Donde | Para que sirve |
+|---|---|---|
+| `REPORTE_MAX_DIAS` | raiz | Rango maximo de dias consultable en un reporte (por defecto 366). |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | raiz | Servidor SMTP para el envio de reportes. |
+| `SMTP_SECURE` | raiz | `true` usa SMTPS (465); por defecto `false` (STARTTLS en 587). |
+| `MAIL_FROM`, `MAIL_FROM_NAME` | raiz | Remitente de los reportes por correo. |
+| `VITE_POWERBI_EMBED_URL` | frontend | URL de incrustacion del reporte de Power BI publicado. |
+| `VITE_API_URL`, `VITE_EXPRESS_URL` | frontend | URL base de las APIs cuando la app corre fuera del navegador (movil). |
+
+### Modulo 2 - Reportes: endpoints
+
+| Metodo | Ruta | Permiso | Que hace |
+|---|---|---|---|
+| GET | `/reportes/buscar` | `reportes:ver` | Busca con 3 o mas criterios (tipo, rango de fechas, invernadero y filtros contextuales) sobre 3 o mas tablas con `JOIN`, con paginacion (`limite`, `offset`). |
+| GET | `/reportes/opciones` | `reportes:ver` | Listas para los filtros (invernaderos, tipos de sensor, estados, prioridades, cultivos). |
+| GET | `/reportes/exportar?formato=pdf\|xlsx` | `reportes:ver` | Descarga el reporte en PDF o Excel con formato corporativo (logo, encabezado, pie con paginacion, fecha de generacion y usuario solicitante) y sin identificadores internos. |
+| POST | `/reportes/enviar` | `reportes:crear` | Genera los adjuntos y los envia por correo (SMTP). |
+
+Consultas SQL del modulo de reportes:
+
+```sql
+-- Lecturas (5 tablas)
+SELECT g.nombre, s.nombre, s.tipo, s.unidad, sr.valor, sr.timestamp, c.nombre
+FROM sensor_readings sr
+JOIN sensors s ON s.id = sr.sensor_id
+JOIN greenhouses g ON g.id = s.greenhouse_id
+LEFT JOIN LATERAL (
+    SELECT cb.crop_id FROM crop_batches cb
+    WHERE cb.greenhouse_id = g.id AND cb.estado = TRUE
+    ORDER BY cb.fecha_siembra DESC LIMIT 1
+) ult ON TRUE
+LEFT JOIN crops c ON c.id = ult.crop_id
+WHERE sr.estado = TRUE AND s.estado = TRUE AND g.estado = TRUE;
+
+-- Alertas (3 tablas)
+SELECT g.nombre, COALESCE(s.nombre, 'Sin sensor'), a.tipo, a.mensaje,
+       a.prioridad, a.estado_alerta, a.valor_actual, a.umbral, a.creado
+FROM alerts a
+JOIN greenhouses g ON g.id = a.greenhouse_id
+LEFT JOIN sensors s ON s.id = a.sensor_id
+WHERE a.estado = TRUE AND g.estado = TRUE;
+```
+
+Los dos modulos nuevos (`tablero` y `reportes`) se registran en la base con:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\actualizar_modulos_ra1.py
+```
+
+### Modulo 1 - Tablero (Power BI)
+
+1. Construir el reporte siguiendo `powerbi/GUIA.md` (el modelo semantico con
+   las 4 medidas KPI ya esta generado en `powerbi/`).
+2. Publicar el reporte y copiar la URL de incrustacion.
+3. Cargarla en el archivo de variables de entorno del frontend:
+
+   ```
+   VITE_POWERBI_EMBED_URL=https://app.powerbi.com/reportEmbed?reportId=...
+   ```
+
+4. Reiniciar `npm run dev`. La pagina `/tablero` valida el permiso del rol y
+   muestra el reporte incrustado.
+
+En esta entrega el reporte **no se publica en Power BI Service** (decision del
+equipo justificada en el informe tecnico); el modelo, las medidas, la tabla de
+KPIs y los graficos quedan listos para publicar.
+
+### Modulo 3 - App movil (Capacitor)
+
+```powershell
+cd frontend
+npm install
+npx cap add android
+
+# Compilar la web con la URL de la API y sincronizarla con el proyecto nativo
+$env:VITE_API_URL="http://10.0.2.2:8000"   # emulador; en un telefono real, la IP de la PC en la red local
+$env:VITE_EXPRESS_URL="http://10.0.2.2:3000"
+npm run build
+npx cap copy android
+
+# Firmar y compilar el APK
+cd android
+.\gradlew.bat assembleRelease
+```
+
+El APK queda en `android\app\build\outputs\apk\release\app-release.apk`.
+
+- La firma usa `android\keystore.properties` y `android\growapp-release.keystore`,
+  dos archivos **ignorados por git**. Para publicar en Play Store hay que
+  regenerar el keystore con la clave de la institucion.
+- En la app movil la URL de la API se puede cambiar sin recompilar: en la
+  pantalla de login, *Configurar servidor*.
+- El emulador de Android alcanza al servidor de la PC en `10.0.2.2`; un
+  telefono real usa la IP local de la PC (`http://192.168.x.x:8000`). En
+  produccion la API debe quedar publicada con **HTTPS** y el origen del
+  WebView (`https://localhost`) autorizado en `CORS_ORIGINS`.
+
+### Pruebas de los modulos nuevos
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests\ -q
+```
+
+La matriz de pruebas con criterios de aceptacion y resultados esta en
+`odd/informe/MATRIZ_DE_PRUEBAS.md` y en el informe tecnico.

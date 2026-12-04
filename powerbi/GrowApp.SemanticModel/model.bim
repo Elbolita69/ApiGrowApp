@@ -1,0 +1,503 @@
+{
+  "name": "GrowApp",
+  "compatibilityLevel": 1600,
+  "model": {
+    "culture": "es-CO",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "es-CO",
+    "annotations": [
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[Timestamp, fecha_siembra, creado, valor]"
+      }
+    ],
+    "tables": [
+      {
+        "name": "greenhouses",
+        "columns": [
+          {
+            "name": "id",
+            "dataType": "int64",
+            "sourceColumn": "id",
+            "summarizeBy": "none",
+            "description": "Codigo del invernadero (identificador interno)"
+          },
+          {
+            "name": "nombre",
+            "dataType": "string",
+            "sourceColumn": "nombre",
+            "summarizeBy": "none",
+            "description": "Nombre del invernadero"
+          },
+          {
+            "name": "ubicacion",
+            "dataType": "string",
+            "sourceColumn": "ubicacion",
+            "summarizeBy": "none",
+            "description": "Municipio y departamento"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "greenhouses",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Origen = PostgreSQL.Database(\"HOST_NEON\", \"BASE_NEON\"),\n    Navegacion = Origen{[Schema=\"public\", Item=\"greenhouses\"]}[Data],\n    Promovido = Table.PromoteHeaders(Navegacion, [PromoteAllScalars=true]),\n    Tipos = Table.TransformColumnTypes(Promovido, {\n        {\"id\", Int64.Type},\n        {\"greenhouse_id\", Int64.Type},\n        {\"sensor_id\", Int64.Type},\n        {\"crop_id\", Int64.Type},\n        {\"zone_id\", Int64.Type},\n        {\"valor\", Double.Type},\n        {\"valor_actual\", Double.Type},\n        {\"umbral\", Double.Type},\n        {\"cantidad_agua_litros\", Double.Type},\n        {\"duracion_minutos\", Int64.Type},\n        {\"timestamp\", DateTime.Type},\n        {\"creado\", DateTime.Type},\n        {\"fecha_siembra\", Date.Type}\n    })\nin\n    Tipos"
+            }
+          }
+        ]
+      },
+      {
+        "name": "sensors",
+        "columns": [
+          {
+            "name": "id",
+            "dataType": "int64",
+            "sourceColumn": "id",
+            "summarizeBy": "none",
+            "description": "Codigo del sensor"
+          },
+          {
+            "name": "greenhouse_id",
+            "dataType": "int64",
+            "sourceColumn": "greenhouse_id",
+            "summarizeBy": "none",
+            "description": "Invernadero del sensor"
+          },
+          {
+            "name": "tipo",
+            "dataType": "string",
+            "sourceColumn": "tipo",
+            "summarizeBy": "none",
+            "description": "Variable medida (temperatura, humedad, ph, luz, co2)"
+          },
+          {
+            "name": "nombre",
+            "dataType": "string",
+            "sourceColumn": "nombre",
+            "summarizeBy": "none",
+            "description": "Nombre del sensor"
+          },
+          {
+            "name": "unidad",
+            "dataType": "string",
+            "sourceColumn": "unidad",
+            "summarizeBy": "none",
+            "description": "Unidad de medida"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "sensors",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Origen = PostgreSQL.Database(\"HOST_NEON\", \"BASE_NEON\"),\n    Navegacion = Origen{[Schema=\"public\", Item=\"sensors\"]}[Data],\n    Promovido = Table.PromoteHeaders(Navegacion, [PromoteAllScalars=true]),\n    Tipos = Table.TransformColumnTypes(Promovido, {\n        {\"id\", Int64.Type},\n        {\"greenhouse_id\", Int64.Type},\n        {\"sensor_id\", Int64.Type},\n        {\"crop_id\", Int64.Type},\n        {\"zone_id\", Int64.Type},\n        {\"valor\", Double.Type},\n        {\"valor_actual\", Double.Type},\n        {\"umbral\", Double.Type},\n        {\"cantidad_agua_litros\", Double.Type},\n        {\"duracion_minutos\", Int64.Type},\n        {\"timestamp\", DateTime.Type},\n        {\"creado\", DateTime.Type},\n        {\"fecha_siembra\", Date.Type}\n    })\nin\n    Tipos"
+            }
+          }
+        ]
+      },
+      {
+        "name": "sensor_readings",
+        "columns": [
+          {
+            "name": "id",
+            "dataType": "int64",
+            "sourceColumn": "id",
+            "summarizeBy": "none",
+            "description": "Codigo de la lectura"
+          },
+          {
+            "name": "sensor_id",
+            "dataType": "int64",
+            "sourceColumn": "sensor_id",
+            "summarizeBy": "none",
+            "description": "Sensor que genero la lectura"
+          },
+          {
+            "name": "valor",
+            "dataType": "double",
+            "sourceColumn": "valor",
+            "summarizeBy": "none",
+            "description": "Valor medido"
+          },
+          {
+            "name": "timestamp",
+            "dataType": "datetime",
+            "sourceColumn": "timestamp",
+            "summarizeBy": "none",
+            "description": "Momento de la lectura"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "sensor_readings",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Origen = PostgreSQL.Database(\"HOST_NEON\", \"BASE_NEON\"),\n    Navegacion = Origen{[Schema=\"public\", Item=\"sensor_readings\"]}[Data],\n    Promovido = Table.PromoteHeaders(Navegacion, [PromoteAllScalars=true]),\n    Tipos = Table.TransformColumnTypes(Promovido, {\n        {\"id\", Int64.Type},\n        {\"greenhouse_id\", Int64.Type},\n        {\"sensor_id\", Int64.Type},\n        {\"crop_id\", Int64.Type},\n        {\"zone_id\", Int64.Type},\n        {\"valor\", Double.Type},\n        {\"valor_actual\", Double.Type},\n        {\"umbral\", Double.Type},\n        {\"cantidad_agua_litros\", Double.Type},\n        {\"duracion_minutos\", Int64.Type},\n        {\"timestamp\", DateTime.Type},\n        {\"creado\", DateTime.Type},\n        {\"fecha_siembra\", Date.Type}\n    })\nin\n    Tipos"
+            }
+          }
+        ]
+      },
+      {
+        "name": "crops",
+        "columns": [
+          {
+            "name": "id",
+            "dataType": "int64",
+            "sourceColumn": "id",
+            "summarizeBy": "none",
+            "description": "Codigo del cultivo"
+          },
+          {
+            "name": "nombre",
+            "dataType": "string",
+            "sourceColumn": "nombre",
+            "summarizeBy": "none",
+            "description": "Nombre del cultivo"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "crops",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Origen = PostgreSQL.Database(\"HOST_NEON\", \"BASE_NEON\"),\n    Navegacion = Origen{[Schema=\"public\", Item=\"crops\"]}[Data],\n    Promovido = Table.PromoteHeaders(Navegacion, [PromoteAllScalars=true]),\n    Tipos = Table.TransformColumnTypes(Promovido, {\n        {\"id\", Int64.Type},\n        {\"greenhouse_id\", Int64.Type},\n        {\"sensor_id\", Int64.Type},\n        {\"crop_id\", Int64.Type},\n        {\"zone_id\", Int64.Type},\n        {\"valor\", Double.Type},\n        {\"valor_actual\", Double.Type},\n        {\"umbral\", Double.Type},\n        {\"cantidad_agua_litros\", Double.Type},\n        {\"duracion_minutos\", Int64.Type},\n        {\"timestamp\", DateTime.Type},\n        {\"creado\", DateTime.Type},\n        {\"fecha_siembra\", Date.Type}\n    })\nin\n    Tipos"
+            }
+          }
+        ]
+      },
+      {
+        "name": "crop_batches",
+        "columns": [
+          {
+            "name": "id",
+            "dataType": "int64",
+            "sourceColumn": "id",
+            "summarizeBy": "none",
+            "description": "Codigo del lote"
+          },
+          {
+            "name": "crop_id",
+            "dataType": "int64",
+            "sourceColumn": "crop_id",
+            "summarizeBy": "none",
+            "description": "Cultivo del lote"
+          },
+          {
+            "name": "greenhouse_id",
+            "dataType": "int64",
+            "sourceColumn": "greenhouse_id",
+            "summarizeBy": "none",
+            "description": "Invernadero del lote"
+          },
+          {
+            "name": "fecha_siembra",
+            "dataType": "date",
+            "sourceColumn": "fecha_siembra",
+            "summarizeBy": "none",
+            "description": "Fecha de siembra"
+          },
+          {
+            "name": "estado_cultivo",
+            "dataType": "string",
+            "sourceColumn": "estado_cultivo",
+            "summarizeBy": "none",
+            "description": "Estado del lote"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "crop_batches",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Origen = PostgreSQL.Database(\"HOST_NEON\", \"BASE_NEON\"),\n    Navegacion = Origen{[Schema=\"public\", Item=\"crop_batches\"]}[Data],\n    Promovido = Table.PromoteHeaders(Navegacion, [PromoteAllScalars=true]),\n    Tipos = Table.TransformColumnTypes(Promovido, {\n        {\"id\", Int64.Type},\n        {\"greenhouse_id\", Int64.Type},\n        {\"sensor_id\", Int64.Type},\n        {\"crop_id\", Int64.Type},\n        {\"zone_id\", Int64.Type},\n        {\"valor\", Double.Type},\n        {\"valor_actual\", Double.Type},\n        {\"umbral\", Double.Type},\n        {\"cantidad_agua_litros\", Double.Type},\n        {\"duracion_minutos\", Int64.Type},\n        {\"timestamp\", DateTime.Type},\n        {\"creado\", DateTime.Type},\n        {\"fecha_siembra\", Date.Type}\n    })\nin\n    Tipos"
+            }
+          }
+        ]
+      },
+      {
+        "name": "alerts",
+        "columns": [
+          {
+            "name": "id",
+            "dataType": "int64",
+            "sourceColumn": "id",
+            "summarizeBy": "none",
+            "description": "Codigo de la alerta"
+          },
+          {
+            "name": "greenhouse_id",
+            "dataType": "int64",
+            "sourceColumn": "greenhouse_id",
+            "summarizeBy": "none",
+            "description": "Invernadero de la alerta"
+          },
+          {
+            "name": "sensor_id",
+            "dataType": "int64",
+            "sourceColumn": "sensor_id",
+            "summarizeBy": "none",
+            "description": "Sensor relacionado"
+          },
+          {
+            "name": "tipo",
+            "dataType": "string",
+            "sourceColumn": "tipo",
+            "summarizeBy": "none",
+            "description": "Tipo de alerta"
+          },
+          {
+            "name": "prioridad",
+            "dataType": "string",
+            "sourceColumn": "prioridad",
+            "summarizeBy": "none",
+            "description": "Prioridad de la alerta"
+          },
+          {
+            "name": "estado_alerta",
+            "dataType": "string",
+            "sourceColumn": "estado_alerta",
+            "summarizeBy": "none",
+            "description": "Estado de la alerta"
+          },
+          {
+            "name": "valor_actual",
+            "dataType": "double",
+            "sourceColumn": "valor_actual",
+            "summarizeBy": "none",
+            "description": "Valor medido al dispararse"
+          },
+          {
+            "name": "umbral",
+            "dataType": "double",
+            "sourceColumn": "umbral",
+            "summarizeBy": "none",
+            "description": "Umbral configurado"
+          },
+          {
+            "name": "creado",
+            "dataType": "datetime",
+            "sourceColumn": "creado",
+            "summarizeBy": "none",
+            "description": "Momento de creacion"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "alerts",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Origen = PostgreSQL.Database(\"HOST_NEON\", \"BASE_NEON\"),\n    Navegacion = Origen{[Schema=\"public\", Item=\"alerts\"]}[Data],\n    Promovido = Table.PromoteHeaders(Navegacion, [PromoteAllScalars=true]),\n    Tipos = Table.TransformColumnTypes(Promovido, {\n        {\"id\", Int64.Type},\n        {\"greenhouse_id\", Int64.Type},\n        {\"sensor_id\", Int64.Type},\n        {\"crop_id\", Int64.Type},\n        {\"zone_id\", Int64.Type},\n        {\"valor\", Double.Type},\n        {\"valor_actual\", Double.Type},\n        {\"umbral\", Double.Type},\n        {\"cantidad_agua_litros\", Double.Type},\n        {\"duracion_minutos\", Int64.Type},\n        {\"timestamp\", DateTime.Type},\n        {\"creado\", DateTime.Type},\n        {\"fecha_siembra\", Date.Type}\n    })\nin\n    Tipos"
+            }
+          }
+        ]
+      },
+      {
+        "name": "irrigation_zones",
+        "columns": [
+          {
+            "name": "id",
+            "dataType": "int64",
+            "sourceColumn": "id",
+            "summarizeBy": "none",
+            "description": "Codigo de la zona"
+          },
+          {
+            "name": "greenhouse_id",
+            "dataType": "int64",
+            "sourceColumn": "greenhouse_id",
+            "summarizeBy": "none",
+            "description": "Invernadero de la zona"
+          },
+          {
+            "name": "nombre",
+            "dataType": "string",
+            "sourceColumn": "nombre",
+            "summarizeBy": "none",
+            "description": "Nombre de la zona de riego"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "irrigation_zones",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Origen = PostgreSQL.Database(\"HOST_NEON\", \"BASE_NEON\"),\n    Navegacion = Origen{[Schema=\"public\", Item=\"irrigation_zones\"]}[Data],\n    Promovido = Table.PromoteHeaders(Navegacion, [PromoteAllScalars=true]),\n    Tipos = Table.TransformColumnTypes(Promovido, {\n        {\"id\", Int64.Type},\n        {\"greenhouse_id\", Int64.Type},\n        {\"sensor_id\", Int64.Type},\n        {\"crop_id\", Int64.Type},\n        {\"zone_id\", Int64.Type},\n        {\"valor\", Double.Type},\n        {\"valor_actual\", Double.Type},\n        {\"umbral\", Double.Type},\n        {\"cantidad_agua_litros\", Double.Type},\n        {\"duracion_minutos\", Int64.Type},\n        {\"timestamp\", DateTime.Type},\n        {\"creado\", DateTime.Type},\n        {\"fecha_siembra\", Date.Type}\n    })\nin\n    Tipos"
+            }
+          }
+        ]
+      },
+      {
+        "name": "irrigation_logs",
+        "columns": [
+          {
+            "name": "id",
+            "dataType": "int64",
+            "sourceColumn": "id",
+            "summarizeBy": "none",
+            "description": "Codigo del registro"
+          },
+          {
+            "name": "zone_id",
+            "dataType": "int64",
+            "sourceColumn": "zone_id",
+            "summarizeBy": "none",
+            "description": "Zona de riego"
+          },
+          {
+            "name": "duracion_minutos",
+            "dataType": "int64",
+            "sourceColumn": "duracion_minutos",
+            "summarizeBy": "none",
+            "description": "Duracion del riego"
+          },
+          {
+            "name": "cantidad_agua_litros",
+            "dataType": "double",
+            "sourceColumn": "cantidad_agua_litros",
+            "summarizeBy": "none",
+            "description": "Litros de agua utilizados"
+          },
+          {
+            "name": "resultado",
+            "dataType": "string",
+            "sourceColumn": "resultado",
+            "summarizeBy": "none",
+            "description": "Resultado de la ejecucion"
+          },
+          {
+            "name": "creado",
+            "dataType": "datetime",
+            "sourceColumn": "creado",
+            "summarizeBy": "none",
+            "description": "Momento del registro"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "irrigation_logs",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Origen = PostgreSQL.Database(\"HOST_NEON\", \"BASE_NEON\"),\n    Navegacion = Origen{[Schema=\"public\", Item=\"irrigation_logs\"]}[Data],\n    Promovido = Table.PromoteHeaders(Navegacion, [PromoteAllScalars=true]),\n    Tipos = Table.TransformColumnTypes(Promovido, {\n        {\"id\", Int64.Type},\n        {\"greenhouse_id\", Int64.Type},\n        {\"sensor_id\", Int64.Type},\n        {\"crop_id\", Int64.Type},\n        {\"zone_id\", Int64.Type},\n        {\"valor\", Double.Type},\n        {\"valor_actual\", Double.Type},\n        {\"umbral\", Double.Type},\n        {\"cantidad_agua_litros\", Double.Type},\n        {\"duracion_minutos\", Int64.Type},\n        {\"timestamp\", DateTime.Type},\n        {\"creado\", DateTime.Type},\n        {\"fecha_siembra\", Date.Type}\n    })\nin\n    Tipos"
+            }
+          }
+        ]
+      },
+      {
+        "name": "medidas",
+        "measures": [
+          {
+            "name": "KPI Temperatura promedio",
+            "expression": "VAR Temperaturas =\n    FILTER(\n        VALUES('sensor_readings'[valor]),\n        'sensors'[tipo] = \"temperatura\"\n    )\nRETURN\n    DIVIDE(AVERAGE(Temperaturas), 1)",
+            "formatString": "0.0",
+            "description": "Promedio de las lecturas de temperatura de los sensores."
+          }
+        ]
+      },
+      {
+        "name": "medidas",
+        "measures": [
+          {
+            "name": "KPI Humedad promedio",
+            "expression": "VAR Humedades =\n    FILTER(\n        VALUES('sensor_readings'[valor]),\n        'sensors'[tipo] = \"humedad\"\n    )\nRETURN\n    DIVIDE(AVERAGE(Humedades), 1)",
+            "formatString": "0.0",
+            "description": "Promedio de las lecturas de humedad de los sensores."
+          }
+        ]
+      },
+      {
+        "name": "medidas",
+        "measures": [
+          {
+            "name": "KPI Alertas activas",
+            "expression": "CALCULATE(\n    COUNTROWS('alerts'),\n    'alerts'[estado_alerta] = \"activa\"\n)",
+            "formatString": "0",
+            "description": "Cantidad de alertas que siguen abiertas."
+          }
+        ]
+      },
+      {
+        "name": "medidas",
+        "measures": [
+          {
+            "name": "KPI Agua aplicada",
+            "expression": "CALCULATE(\n    SUM('irrigation_logs'[cantidad_agua_litros]),\n    'irrigation_logs'[resultado] = \"exitoso\"\n)",
+            "formatString": "#,0.0",
+            "description": "Litros de agua aplicados en riegos exitosos."
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "sensor_readings_sensor",
+        "fromTable": "sensor_readings",
+        "fromColumn": "sensor_id",
+        "toTable": "sensors",
+        "toColumn": "id"
+      },
+      {
+        "name": "sensors_greenhouse",
+        "fromTable": "sensors",
+        "fromColumn": "greenhouse_id",
+        "toTable": "greenhouses",
+        "toColumn": "id"
+      },
+      {
+        "name": "crop_batches_greenhouse",
+        "fromTable": "crop_batches",
+        "fromColumn": "greenhouse_id",
+        "toTable": "greenhouses",
+        "toColumn": "id"
+      },
+      {
+        "name": "crop_batches_crop",
+        "fromTable": "crop_batches",
+        "fromColumn": "crop_id",
+        "toTable": "crops",
+        "toColumn": "id"
+      },
+      {
+        "name": "alerts_greenhouse",
+        "fromTable": "alerts",
+        "fromColumn": "greenhouse_id",
+        "toTable": "greenhouses",
+        "toColumn": "id"
+      },
+      {
+        "name": "alerts_sensor",
+        "fromTable": "alerts",
+        "fromColumn": "sensor_id",
+        "toTable": "sensors",
+        "toColumn": "id"
+      },
+      {
+        "name": "irrigation_zones_greenhouse",
+        "fromTable": "irrigation_zones",
+        "fromColumn": "greenhouse_id",
+        "toTable": "greenhouses",
+        "toColumn": "id"
+      },
+      {
+        "name": "irrigation_logs_zone",
+        "fromTable": "irrigation_logs",
+        "fromColumn": "zone_id",
+        "toTable": "irrigation_zones",
+        "toColumn": "id"
+      }
+    ]
+  },
+  "dataAccessOptions": {
+    "legacyRedirects": [],
+    "returnErrorValuesAsNull": true
+  },
+  "culture": "es-CO"
+}
