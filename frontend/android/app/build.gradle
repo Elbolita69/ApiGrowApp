@@ -23,11 +23,12 @@ android {
         }
     }
     signingConfigs {
-        if (file('keystore.properties').exists()) {
+        if (rootProject.file('keystore.properties').exists()) {
             def props = new Properties()
-            file('keystore.properties').withInputStream { props.load(it) }
+            // PowerShell 5 escribe UTF-8 con BOM: se quita para leer bien la primera clave.
+            props.load(new StringReader(rootProject.file('keystore.properties').getText('UTF-8').replace('\uFEFF', '')))
             release {
-                storeFile file(props['storeFile'])
+                storeFile rootProject.file(props['storeFile'])
                 storePassword props['storePassword']
                 keyAlias props['keyAlias']
                 keyPassword props['keyPassword']
@@ -38,7 +39,7 @@ android {
         release {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig file('keystore.properties').exists() ? signingConfigs.release : signingConfigs.debug
+            signingConfig rootProject.file('keystore.properties').exists() ? signingConfigs.release : signingConfigs.debug
         }
     }
 }
