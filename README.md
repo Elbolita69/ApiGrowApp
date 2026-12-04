@@ -752,6 +752,6 @@ La app movil necesita que la API de Render tenga el codigo de la rama
 ```
 
 La matriz de pruebas con criterios de aceptacion y resultados esta en
-`odd/informe/MATRIZ_DE_PRUEBAS.md` y en el informe tecnico.
+`docs/informe/MATRIZ_DE_PRUEBAS.md` y en el informe tecnico.
 
 

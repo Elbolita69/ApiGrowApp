@@ -483,11 +483,11 @@ datos para los reportes habría duplicado el modelo de roles.
   de Excel legibles con el pie corporativo, SMTP no configurado (503) y
   destinatario inválido (422), y presencia de los JOIN de 3 o más tablas en el
   SQL del repositorio.
-- **Manuales y de integración**: se detallan en `odd/informe/MATRIZ_DE_PRUEBAS.md`
+- **Manuales y de integración**: se detallan en `docs/informe/MATRIZ_DE_PRUEBAS.md`
   (18 casos: 6 por módulo, incluyendo al menos uno por rol).
 - **En el dispositivo**: APK instalado en el emulador Android (API 37),
   inicio de sesión con `admin`, navegación a los módulos, pantalla de reportes
-  y descarga; capturas en `odd/informe/capturas/`.
+  y descarga; capturas en `docs/informe/capturas/`.
 
 ### 5.3 Correcciones realizadas durante la implementación
 
@@ -531,7 +531,7 @@ datos para los reportes habría duplicado el modelo de roles.
   capturado como evidencia, pero falta la prueba contra el SMTP real.
 - **El APK se validó en un emulador**, no en un teléfono físico: la app se
   instala, se abre y renderiza correctamente (capturas en
-  `odd/informe/capturas/`), pero la validación interactiva (login y
+  `docs/informe/capturas/`), pero la validación interactiva (login y
   navegación) no pudo completarse porque la interfaz del emulador headless de
   la máquina de trabajo se congela (el System UI entra en ANR y el renderizado
   se detiene). Queda pendiente en el teléfono físico, que es lo que pide la
@@ -560,9 +560,7 @@ datos para los reportes habría duplicado el modelo de roles.
 - `PROPUESTA_RA1.docx` — Guía de aplicación de la actividad de medición
   (COM11, IUB).
 - `README.md` — instalación, estructura, endpoints y pruebas del proyecto.
-- `odd/tasks/ra1-modulos.md` — documento de seguimiento de la actividad
-  (specs, tareas y bitácora).
-- `odd/informe/MATRIZ_DE_PRUEBAS.md` — matriz de pruebas y criterios de
+- `docs/informe/MATRIZ_DE_PRUEBAS.md` — matriz de pruebas y criterios de
   aceptación.
 - `powerbi/KPIS.md` — modelo de KPIs, gráficos y filtros del tablero.
 - Documentación oficial: FastAPI, SvelteKit, Capacitor, reportlab, openpyxl,
@@ -574,9 +572,9 @@ datos para los reportes habría duplicado el modelo de roles.
 
 - **Anexo A — Tabla de KPIs**: `powerbi/KPIS.md`.
 - **Anexo B — Modelos y diagramas**: sección 2 (ER, flujo de datos, arquitectura)
-- **Anexo C — Matriz de pruebas**: `odd/informe/MATRIZ_DE_PRUEBAS.md`.
+- **Anexo C — Matriz de pruebas**: `docs/informe/MATRIZ_DE_PRUEBAS.md`.
 - **Anexo D — Consultas SQL del módulo de reportes**: `README.md`, sección
   «Modulo 2 - Reportes».
-- **Anexo E — Evidencias**: capturas del móvil en `odd/informe/capturas/`,
-  correos capturados en `odd/informe/correos/`, APK en
+- **Anexo E — Evidencias**: capturas del móvil en `docs/informe/capturas/`,
+  correos capturados en `docs/informe/correos/`, APK en
   `C:\Users\duvan\OneDrive\Escritorio\Nueva carpeta\entregables\GrowApp-1.0.apk`.

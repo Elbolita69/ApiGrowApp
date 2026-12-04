@@ -135,9 +135,9 @@ def convertir(md: Path, docx: Path) -> None:
 
 
 if __name__ == "__main__":
-    origen = Path(sys.argv[1] if len(sys.argv) > 1 else "odd/informe/INFORME_TECNICO_RA1.md")
+    origen = Path(sys.argv[1] if len(sys.argv) > 1 else "docs/informe/INFORME_TECNICO_RA1.md")
     destino = Path(
-        sys.argv[2] if len(sys.argv) > 2 else "odd/informe/INFORME_TECNICO_RA1.docx"
+        sys.argv[2] if len(sys.argv) > 2 else "docs/informe/INFORME_TECNICO_RA1.docx"
     )
     convertir(origen, destino)
     print(f"Documento generado: {destino}")
