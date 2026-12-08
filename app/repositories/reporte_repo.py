@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Any, Optional
 
@@ -72,8 +72,11 @@ SQL_ALERTAS = """
 def _normalizar(valor: Any) -> Any:
     if isinstance(valor, Decimal):
         return float(valor)
-    if isinstance(valor, (date,)):
-        return valor.strftime("%Y-%m-%d %H:%M:%S")
+    if isinstance(valor, datetime):
+        # La base guarda en UTC; lo que se devuelve va en hora de Colombia.
+        return hora.a_zona(valor).strftime("%Y-%m-%d %H:%M:%S")
+    if isinstance(valor, date):
+        return valor.strftime("%Y-%m-%d")
     return valor
 
 

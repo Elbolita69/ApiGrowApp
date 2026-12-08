@@ -283,3 +283,11 @@ def test_repositorio_filtra_por_dias_de_colombia(patch_db):
     assert datetime(2026, 12, 9, 5, 0, 0) in params
     # No se filtran las fechas crudas (que el servidor leeria en UTC).
     assert date(2026, 12, 8) not in params
+
+
+def test_normalizar_devuelve_la_hora_de_colombia():
+    from app.repositories.reporte_repo import _normalizar
+
+    # La base guarda 20:36 UTC; en Colombia son las 15:36.
+    assert _normalizar(datetime(2026, 12, 8, 20, 36, 22)) == "2026-12-08 15:36:22"
+    assert _normalizar(date(2026, 12, 8)) == "2026-12-08"
