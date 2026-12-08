@@ -4,6 +4,7 @@ from typing import Optional
 
 from psycopg2.extras import RealDictCursor
 
+from app.core import hora
 from app.core.database import Database
 
 # Umbrales de greenhouse_settings que se comparan con cada tipo de sensor.
@@ -131,7 +132,12 @@ class DispositivoRepository:
                     "WHERE estado = TRUE AND greenhouse_id = %s ORDER BY id ASC;",
                     (greenhouse_id,),
                 )
-                return [dict(fila) for fila in cur.fetchall()]
+                filas = [dict(fila) for fila in cur.fetchall()]
+                for fila in filas:
+                    # La base guarda en UTC; la API responde en hora de Colombia.
+                    if fila.get("actualizado") is not None:
+                        fila["actualizado"] = hora.a_zona(fila["actualizado"])
+                return filas
 
     def intervalo_lectura(self, greenhouse_id: int) -> Optional[int]:
         with self.db.get_connection() as conn:
@@ -157,7 +163,11 @@ class DispositivoRepository:
                     "ORDER BY s.id, sr.timestamp DESC;",
                     (greenhouse_id,),
                 )
-                return [dict(fila) for fila in cur.fetchall()]
+                filas = [dict(fila) for fila in cur.fetchall()]
+                for fila in filas:
+                    if fila.get("timestamp") is not None:
+                        fila["timestamp"] = hora.a_zona(fila["timestamp"])
+                return filas
 
     # --- Presencia del dispositivo -------------------------------------
     # Se guarda en la base (no en memoria) para que cualquier instancia de la
@@ -213,7 +223,11 @@ class DispositivoRepository:
                     (greenhouse_id,),
                 )
                 fila = cur.fetchone()
-                return dict(fila) if fila else None
+                if not fila:
+                    return None
+                datos = dict(fila)
+                datos["ultimo_contacto"] = hora.a_zona(datos["ultimo_contacto"])
+                return datos
         self._marcar_tabla_lista()
 
     def invernaderos_con_contacto(self, segundos_max: int) -> list[int]:
@@ -248,7 +262,11 @@ class DispositivoRepository:
                     "ORDER BY s.id;",
                     (greenhouse_id,),
                 )
-                return [dict(fila) for fila in cur.fetchall()]
+                filas = [dict(fila) for fila in cur.fetchall()]
+                for fila in filas:
+                    if fila.get("timestamp") is not None:
+                        fila["timestamp"] = hora.a_zona(fila["timestamp"])
+                return filas
 
     def actuador(self, actuator_id: int) -> Optional[dict]:
         with self.db.get_connection() as conn:

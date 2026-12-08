@@ -24,6 +24,8 @@ from reportlab.platypus import (
     TableStyle,
 )
 
+from app.core import hora
+
 BASE_DIR = Path(__file__).resolve().parents[2]
 RUTA_LOGO = BASE_DIR / "app" / "assets" / "logo.png"
 
@@ -117,7 +119,7 @@ class _CanvasNumerado(canvas_pdf.Canvas):
         self.drawRightString(
             ancho - 15 * mm,
             10 * mm,
-            f"{datetime.now().strftime('%d/%m/%Y %H:%M')} | {self.usuario}",
+            f"{hora.ahora().strftime('%d/%m/%Y %H:%M')} | {self.usuario}",
         )
         self.restoreState()
 
@@ -142,7 +144,7 @@ def generar_pdf(
     usuario: str,
     generado: Optional[datetime] = None,
 ) -> bytes:
-    generado = generado or datetime.now()
+    generado = generado or hora.ahora()
     estilos = _estilos()
     buffer = io.BytesIO()
     ancho, _ = landscape(A4)
@@ -196,7 +198,7 @@ def generar_pdf(
                 Paragraph(
                     ""
                     if fila.get(columna["clave"]) is None
-                    else str(fila.get(columna["clave"])),
+                    else hora.valor_texto(fila.get(columna["clave"])),
                     estilos["celda"],
                 )
                 for columna in columnas
@@ -248,7 +250,7 @@ def generar_excel(
     usuario: str,
     generado: Optional[datetime] = None,
 ) -> bytes:
-    generado = generado or datetime.now()
+    generado = generado or hora.ahora()
     libro = Workbook()
     hoja = libro.active
     hoja.title = titulo_reporte(tipo)[:31]
@@ -296,7 +298,7 @@ def generar_excel(
             hoja.cell(
                 row=indice_fila,
                 column=indice,
-                value="" if valor is None else valor,
+                value="" if valor is None else hora.valor_texto(valor),
             ).alignment = Alignment(vertical="top", wrap_text=False)
 
     ultima_fila = fila_encabezado + len(filas)

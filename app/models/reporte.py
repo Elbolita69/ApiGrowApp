@@ -6,6 +6,8 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
+from app.core import hora
+
 TipoReporte = Literal["lecturas", "alertas"]
 
 LIMITE_MAXIMO = 1000
@@ -57,7 +59,8 @@ class FiltrosReporte(BaseModel):
         return limpio or None
 
     def fechas_resueltas(self) -> tuple[date, date]:
-        hoy = date.today()
+        # El dia de referencia es el de Colombia, no el del servidor (Render corre en UTC).
+        hoy = hora.hoy()
         if self.fecha_desde is None and self.fecha_hasta is None:
             return hoy - timedelta(days=DIAS_POR_DEFECTO), hoy
         desde = self.fecha_desde or (self.fecha_hasta - timedelta(days=DIAS_POR_DEFECTO))

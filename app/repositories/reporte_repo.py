@@ -4,6 +4,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Any, Optional
 
+from app.core import hora
 from app.core.database import Database
 from app.models.reporte import FiltrosReporte
 
@@ -84,14 +85,16 @@ class ReporteRepository:
 
     def _condiciones(self, filtros: FiltrosReporte) -> tuple[str, list[Any]]:
         desde, hasta = filtros.fechas_resueltas()
+        # El rango son dias de Colombia; la base guarda los instantes en UTC.
+        limite_inferior, limite_superior = hora.limites_utc(desde, hasta)
         condiciones: list[str] = []
         params: list[Any] = []
 
         if filtros.tipo == "lecturas":
             condiciones.append("sr.timestamp >= %s")
-            params.append(desde)
+            params.append(limite_inferior)
             condiciones.append("sr.timestamp < %s")
-            params.append(hasta)
+            params.append(limite_superior)
             if filtros.invernadero_id is not None:
                 condiciones.append("s.greenhouse_id = %s")
                 params.append(filtros.invernadero_id)
@@ -100,9 +103,9 @@ class ReporteRepository:
                 params.append(filtros.tipo_sensor)
         else:
             condiciones.append("a.creado >= %s")
-            params.append(desde)
+            params.append(limite_inferior)
             condiciones.append("a.creado < %s")
-            params.append(hasta)
+            params.append(limite_superior)
             if filtros.invernadero_id is not None:
                 condiciones.append("a.greenhouse_id = %s")
                 params.append(filtros.invernadero_id)
