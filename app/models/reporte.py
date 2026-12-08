@@ -10,7 +10,7 @@ TipoReporte = Literal["lecturas", "alertas"]
 
 LIMITE_MAXIMO = 1000
 LIMITE_POR_DEFECTO = 100
-DIAS_POR_DEFECTO = 30
+DIAS_POR_DEFECTO = 90
 
 
 def rango_maximo_dias() -> int:

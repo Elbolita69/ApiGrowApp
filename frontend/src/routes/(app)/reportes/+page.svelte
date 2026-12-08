@@ -7,9 +7,24 @@
 	import AlertBox from '#lib/components/AlertBox/AlertBox.svelte';
 	import LoadingSpinner from '#lib/components/LoadingSpinner/LoadingSpinner.svelte';
 
+	// Rango por defecto visible en pantalla: ultimos 90 dias (igual que la API).
+	const DIAS_POR_DEFECTO = 90;
+	function isoLocal(fecha) {
+		const m = String(fecha.getMonth() + 1).padStart(2, '0');
+		const d = String(fecha.getDate()).padStart(2, '0');
+		return `${fecha.getFullYear()}-${m}-${d}`;
+	}
+	function rangoPorDefecto() {
+		const hasta = new Date();
+		const desde = new Date(hasta);
+		desde.setDate(desde.getDate() - DIAS_POR_DEFECTO);
+		return { desde: isoLocal(desde), hasta: isoLocal(hasta) };
+	}
+	const rangoInicial = rangoPorDefecto();
+
 	let tipo = $state('lecturas');
-	let fechaDesde = $state('');
-	let fechaHasta = $state('');
+	let fechaDesde = $state(rangoInicial.desde);
+	let fechaHasta = $state(rangoInicial.hasta);
 	let invernaderoId = $state('');
 	let tipoSensor = $state('');
 	let estadoAlerta = $state('');
@@ -39,10 +54,11 @@
 		};
 	}
 
-	async function buscar() {
+	// Una busqueda nueva vuelve a la primera pagina; al paginar se conserva el offset.
+	async function buscar(reiniciar = true) {
 		cargando = true;
 		error = '';
-		offset = 0;
+		if (reiniciar) offset = 0;
 		try {
 			resultado = await reportes.buscar({ ...criterios(), limite, offset });
 		} catch (e) {
@@ -57,13 +73,14 @@
 		const nuevaOffset = (nueva - 1) * limite;
 		if (nuevaOffset < 0 || nueva > paginas) return;
 		offset = nuevaOffset;
-		await buscar();
+		await buscar(false);
 	}
 
 	function limpiar() {
+		const rango = rangoPorDefecto();
 		tipo = 'lecturas';
-		fechaDesde = '';
-		fechaHasta = '';
+		fechaDesde = rango.desde;
+		fechaHasta = rango.hasta;
 		invernaderoId = '';
 		tipoSensor = '';
 		estadoAlerta = '';
@@ -193,7 +210,7 @@
 		</div>
 
 		<div class="d-flex flex-wrap gap-2 mt-3">
-			<button class="btn btn-success" type="button" onclick={buscar} disabled={cargando}>
+			<button class="btn btn-success" type="button" onclick={() => buscar()} disabled={cargando}>
 				<i class="bi bi-search me-1"></i>Buscar
 			</button>
 			<button class="btn btn-outline-success" type="button" onclick={() => descargar('pdf')} disabled={cargando}>
