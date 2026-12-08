@@ -24,10 +24,11 @@ primero. La app se conecta sola a la API publicada en Render.
 9. [Endpoints de la API](#endpoints-de-la-api)
 10. [Asistente de consultas en lenguaje natural](#asistente-de-consultas-en-lenguaje-natural)
 11. [Frontend SvelteKit](#frontend-sveltekit)
-12. [Pruebas](#pruebas)
-13. [Despliegue](#despliegue)
-14. [Reglas de negocio implementadas](#reglas-de-negocio-implementadas)
-15. [Modulos de la medicion RA1 (tablero, reportes y movil)](#modulos-de-la-medicion-ra1-tablero-reportes-y-movil)
+12. [Integracion con dispositivos fisicos (ESP32)](#integracion-con-dispositivos-fisicos-esp32)
+13. [Pruebas](#pruebas)
+14. [Despliegue](#despliegue)
+15. [Reglas de negocio implementadas](#reglas-de-negocio-implementadas)
+16. [Modulos de la medicion RA1 (tablero, reportes y movil)](#modulos-de-la-medicion-ra1-tablero-reportes-y-movil)
 
 ---
 
@@ -101,6 +102,13 @@ DB_PASSWORD=tu_password
 DB_SSL=true
 SECRET_KEY=una-clave-larga-y-aleatoria
 CORS_ORIGINS=http://localhost:5173
+```
+
+Si vas a conectar un ESP32 (ver [Integracion con dispositivos fisicos](#integracion-con-dispositivos-fisicos-esp32)), agrega ademas:
+
+```
+DEVICE_KEY=una-clave-larga-y-aleatoria-del-dispositivo
+DISCOVERY_DISABLED=false
 ```
 
 Y en `frontend/`:
@@ -183,16 +191,22 @@ ApiGrowApp/
 │   ├── core/
 │   │   ├── auth.py               # JWT + permisos por rol (moduloxrol)
 │   │   ├── database.py           # Pool de conexiones psycopg2
-│   │   └── asistente.py          # get_schema() / run_sql_query() / lenguaje natural
+│   │   ├── asistente.py          # get_schema() / run_sql_query() / lenguaje natural
+│   │   ├── dispositivo.py        # Autenticacion del ESP32 (cabecera X-Device-Key)
+│   │   └── descubrimiento.py     # Descubrimiento de la API por UDP (red local)
 │   ├── models/                   # Modelos Pydantic v2
 │   └── repositories/             # SQL puro con psycopg2 (sin ORM)
+├── esp32/                        # Firmware del ESP32, simulador y guia de montaje
+│   ├── growapp_esp32/            # Firmware (config.h es local, no se versiona)
+│   ├── simulador_esp32.py        # Simulador del dispositivo sin hardware
+│   └── README.md                 # Materiales, conexiones y registro en GrowApp
 ├── express-api/                  # API auxiliar (Express + MySQL)
 ├── frontend/                     # Frontend SvelteKit
 │   ├── svelte.config.js
 │   ├── vite.config.js            # Proxy /api -> http://localhost:8000
 │   └── src/
 │       ├── lib/
-│       │   ├── components/       # 16 componentes reutilizables
+│       │   ├── components/       # 17 componentes reutilizables
 │       │   ├── services/         # UNICA capa que hace fetch
 │       │   ├── config/modulos.js
 │       │   └── stores/
@@ -371,6 +385,17 @@ Todos siguen el mismo patron y filtran por `estado = TRUE`:
 
 `/sensores-externos`, `/lecturas-externas`, `/alertas-externas` en `http://localhost:3000`.
 
+### Dispositivos (ESP32)
+
+| Metodo | Ruta | Autenticacion | Descripcion |
+|---|---|---|---|
+| POST | `/dispositivos/lecturas` | `X-Device-Key` | El ESP32 envia lecturas; la API las guarda y crea las alertas que superen los umbrales |
+| GET | `/dispositivos/estado?greenhouse_id=N` | `X-Device-Key` | El ESP32 consulta el estado deseado de los actuadores |
+| POST | `/dispositivos/actuadores/{id}/estado` | `X-Device-Key` | El ESP32 informa el estado real (por ejemplo, la bomba se apago por seguridad) |
+| GET | `/dispositivos/panel/{greenhouse_id}` | JWT + permiso `actuators:ver` | Panel web: ultimas lecturas, estado de sensores y actuadores |
+| GET | `/dispositivos/conectados` | JWT + permiso `actuators:ver` | Invernaderos con un ESP32 en linea |
+| POST | `/dispositivos/actuadores/{id}/accion` | JWT + permiso `actuators:editar` | Encender o apagar un actuador desde la web |
+
 ---
 
 ## Asistente de consultas en lenguaje natural
@@ -392,7 +417,7 @@ El frontend lo consume en la ruta `/asistente`.
 
 ### Estructura
 
-- `src/lib/components/` - 16 componentes reutilizables en subcarpetas: `AlertBox`, `Badge`, `Card`, `ConfirmDialog`, `CrudPage`, `DataTable`, `Footer`, `FormField`, `Header`, `LoadingSpinner`, `Modal`, `Navbar`, `PageHeader`, `Sidebar`, `StatCard`, `Toast`.
+- `src/lib/components/` - 17 componentes reutilizables en subcarpetas: `AlertBox`, `Badge`, `Card`, `ConfirmDialog`, `CrudPage`, `DataTable`, `Footer`, `FormField`, `Header`, `LoadingSpinner`, `Modal`, `Navbar`, `PageHeader`, `PanelDispositivo`, `Sidebar`, `StatCard`, `Toast`.
 - `src/lib/services/` - **la unica capa que hace `fetch`**: un nucleo (`api.js`) mas un archivo por dominio (`auth.js`, `crops.js`, `sensors.js`, ...). Las rutas y los componentes nunca llaman `fetch` directamente.
 - `src/routes/` - `+layout.svelte` y `+page.svelte` unicamente. El grupo `(app)/` aporta el esqueleto con Navbar, Sidebar y Footer.
 
@@ -428,6 +453,48 @@ En ningun modulo se muestra un identificador de base de datos, y no existe ningu
 ### DataTables
 
 Todas las tablas del sitio usan `datatables.net-bs5` a traves del componente `DataTable`, con busqueda, orden y paginacion en espanol.
+
+---
+
+## Integracion con dispositivos fisicos (ESP32)
+
+El firmware, el simulador y la guia de montaje estan en `esp32/`. La guia completa (materiales,
+conexiones, pines y calibracion) es `esp32/README.md`.
+
+**Como funciona el control:** la web no le habla al ESP32, escribe el *estado deseado* del
+actuador (`actuators.estado_actuador`) y el ESP32 lo consulta cada 5 s. Asi el control funciona
+aunque el ESP32 este en otra red (por ejemplo, en la casa de otra persona): el estado vive en la
+base de datos, que es la misma para la API de Render y para la API local.
+
+**Piezas del lado del servidor:**
+
+- `app/core/dispositivo.py`: autentica el dispositivo con la cabecera `X-Device-Key` (compara con
+  `DEVICE_KEY`). Si la clave no esta configurada, responde `503`.
+- `app/core/descubrimiento.py`: responde por UDP al mensaje `GROWAPP?` que manda el ESP32 para
+  descubrir la IP de la API de la red local. En Render no sirve y se desactiva con
+  `DISCOVERY_DISABLED=true`.
+- `app/repositories/dispositivo_repo.py`: lecturas, alertas automaticas por umbral y presencia del
+  dispositivo (tabla `dispositivo_estado`, que la API crea sola si falta).
+- `frontend/src/lib/components/PanelDispositivo/`: panel web (lecturas, estado de cada sensor y
+  encendido/apagado de los actuadores), visible en **Actuadores -> Panel de control (ESP32)**.
+
+**Variables de entorno:**
+
+| Variable | Donde | Descripcion |
+|---|---|---|
+| `DEVICE_KEY` | API (local y Render) | Clave que el ESP32 envia en `X-Device-Key`. Igual a la de `esp32/growapp_esp32/config.h` |
+| `DISCOVERY_DISABLED` | API | `true` en Render (el descubrimiento UDP solo sirve en la red local) |
+| `DISCOVERY_PORT` | API | Puerto UDP del descubrimiento (por defecto `42420`) |
+| `API_PORT` | API | Puerto HTTP que se anuncia en el descubrimiento (por defecto `8000`) |
+
+> `esp32/growapp_esp32/config.h` tiene el WiFi y la clave del dispositivo: **no se versiona**
+> (esta en `.gitignore`). Se versiona `config.example.h` como plantilla.
+
+**Probarlo sin hardware:** el simulador hace lo mismo que el firmware.
+
+```powershell
+python esp32/simulador_esp32.py --url http://localhost:8000 --clave TU_DEVICE_KEY --invernadero 1
+```
 
 ---
 
@@ -500,8 +567,12 @@ En *Environment* del servicio, agrega estas variables (los valores de Neon los c
 | `CORS_ORIGINS` | `https://tu-frontend.onrender.com` | Se agrega despues de crear el frontend |
 | `DB_POOL_MIN` | `10` | Conexiones precreadas (opcional, valor por defecto 5) |
 | `DB_POOL_MAX` | `15` | Conexiones maximas simultaneas (opcional) |
+| `DEVICE_KEY` | *(clave larga y aleatoria)* | Solo si hay ESP32: la clave que el dispositivo envia en `X-Device-Key`. Debe ser **igual** a la de `esp32/growapp_esp32/config.h` |
+| `DISCOVERY_DISABLED` | `true` | En Render el descubrimiento por UDP no sirve (solo hay redes locales): dejalo en `true` |
 
 Render lee esas variables desde su panel: **no hace falta el archivo `.env`** en el servidor.
+
+> `render.yaml` declara `DEVICE_KEY` como `sync: false` y `DISCOVERY_DISABLED` con valor `true`: si Render creas el servicio desde el Blueprint te las pide una sola vez.
 
 #### Comprobar que la API quedo viva
 
