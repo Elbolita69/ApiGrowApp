@@ -19,6 +19,7 @@ export * as externos from './externos.js';
 export * as asistente from './asistente.js';
 export * as reportes from './reportes.js';
 export * as tablero from './tablero.js';
+export * as dispositivos from './dispositivos.js';
 
 import * as auth from './auth.js';
 import * as greenhouses from './greenhouses.js';

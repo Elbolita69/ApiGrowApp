@@ -8,7 +8,7 @@ export const LOOKUPS = {
 	sensoresExternos: { servicio: 'sensores_externos', label: 'ubicacion' }
 };
 
-const TIPOS_SENSOR = ['temperatura', 'humedad', 'ph', 'luz', 'co2'];
+const TIPOS_SENSOR = ['temperatura', 'humedad', 'humedad_suelo', 'ph', 'luz', 'co2'];
 
 export const MODULOS = {
 	greenhouses: {
