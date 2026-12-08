@@ -16,7 +16,8 @@ class LecturaDispositivo(BaseModel):
     sensor_id: int = Field(gt=0)
     # Rango amplio pero acotado: descarta valores basura (NaN del DHT22 se
     # filtra en el firmware; aqui se evita guardar lecturas imposibles).
-    valor: float = Field(ge=-1000, le=1_000_000)
+    # El tope es el de la columna sensor_readings.valor (NUMERIC(10,4)).
+    valor: float = Field(ge=-1000, le=999_999.9999)
 
 
 class EnvioLecturas(BaseModel):

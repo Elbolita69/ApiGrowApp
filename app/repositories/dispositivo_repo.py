@@ -174,6 +174,11 @@ class DispositivoRepository:
             " ultimo_contacto TIMESTAMPTZ NOT NULL DEFAULT now(),"
             " sensores_fallo TEXT NOT NULL DEFAULT '');"
         )
+        # El indicador se activa recien despues del commit (ver _marcar_tabla_lista):
+        # si la transaccion falla, la tabla se vuelve a crear en el siguiente intento.
+
+    @staticmethod
+    def _marcar_tabla_lista() -> None:
         DispositivoRepository._tabla_lista = True
 
     def registrar_contacto(self, greenhouse_id: int, sensores_fallo: Optional[str] = None) -> None:
@@ -194,6 +199,7 @@ class DispositivoRepository:
                         "DO UPDATE SET ultimo_contacto = now(), sensores_fallo = EXCLUDED.sensores_fallo;",
                         (greenhouse_id, sensores_fallo),
                     )
+        self._marcar_tabla_lista()
 
     def contacto(self, greenhouse_id: int) -> Optional[dict]:
         """Ultimo contacto del ESP32: fecha, segundos transcurridos y sensores con fallo."""
@@ -208,6 +214,7 @@ class DispositivoRepository:
                 )
                 fila = cur.fetchone()
                 return dict(fila) if fila else None
+        self._marcar_tabla_lista()
 
     def invernaderos_con_contacto(self, segundos_max: int) -> list[int]:
         with self.db.get_connection() as conn:
@@ -220,6 +227,7 @@ class DispositivoRepository:
                     (segundos_max,),
                 )
                 return [f[0] for f in cur.fetchall()]
+        self._marcar_tabla_lista()
 
     def sensores_con_ultima_lectura(self, greenhouse_id: int) -> list[dict]:
         """Todos los sensores activos del invernadero, tengan lecturas o no,
