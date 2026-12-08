@@ -25,10 +25,11 @@ primero. La app se conecta sola a la API publicada en Render.
 10. [Asistente de consultas en lenguaje natural](#asistente-de-consultas-en-lenguaje-natural)
 11. [Frontend SvelteKit](#frontend-sveltekit)
 12. [Integracion con dispositivos fisicos (ESP32)](#integracion-con-dispositivos-fisicos-esp32)
-13. [Pruebas](#pruebas)
-14. [Despliegue](#despliegue)
-15. [Reglas de negocio implementadas](#reglas-de-negocio-implementadas)
-16. [Modulos de la medicion RA1 (tablero, reportes y movil)](#modulos-de-la-medicion-ra1-tablero-reportes-y-movil)
+13. [Zona horaria (hora de Colombia)](#zona-horaria-hora-de-colombia)
+14. [Pruebas](#pruebas)
+15. [Despliegue](#despliegue)
+16. [Reglas de negocio implementadas](#reglas-de-negocio-implementadas)
+17. [Modulos de la medicion RA1 (tablero, reportes y movil)](#modulos-de-la-medicion-ra1-tablero-reportes-y-movil)
 
 ---
 
@@ -495,6 +496,29 @@ base de datos, que es la misma para la API de Render y para la API local.
 ```powershell
 python esp32/simulador_esp32.py --url http://localhost:8000 --clave TU_DEVICE_KEY --invernadero 1
 ```
+
+---
+
+## Zona horaria (hora de Colombia)
+
+La base de datos guarda los instantes en **UTC** (las columnas `TIMESTAMP` se
+llenan con `CURRENT_TIMESTAMP` en una sesion de Postgres en UTC) y todo lo que
+ve el usuario se muestra en **hora de Colombia (UTC-5)**:
+
+- **Pantallas**: `fechaHora()` (en `frontend/src/lib/utils/formato.js`) interpreta
+  los valores sin zona como UTC y los muestra con `timeZone: 'America/Bogota'`.
+  Sirve para lecturas, alertas, panel del ESP32 y cualquier otra tabla.
+- **API**: `app/core/hora.py` es la fuente unica de verdad. El panel de
+  dispositivos devuelve las fechas ya convertidas a hora de Colombia (con el
+  offset `-05:00`).
+- **Filtros de reportes**: el rango son **dias de Colombia**. Se traducen a los
+  limites UTC correspondientes (`hora.limites_utc()`) y el dia final queda
+  **incluido** (antes el ultimo dia del rango quedaba fuera).
+- **PDF y Excel**: muestran la hora de Colombia en el encabezado ("Generado") y
+  en las celdas (`hora.valor_texto()`).
+
+El servidor de Render corre en UTC, por eso el dia de referencia de los
+reportes se calcula con `hora.hoy()` y no con `date.today()`.
 
 ---
 
