@@ -34,10 +34,25 @@ export function esc(valor) {
 
 export const badgeHtml = (texto) => `<span class="badge text-bg-${colorDe(texto)}">${esc(texto)}</span>`;
 
+// Toda la hora que ve el usuario es la de Colombia (UTC-5).
+const ZONA = 'America/Bogota';
+
+// La base de datos guarda los instantes en UTC: un valor sin zona
+// (por ejemplo "2026-12-08T20:36:22") es UTC, y uno con offset ya trae el
+// instante. En los dos casos se muestra en hora de Colombia.
+function aFecha(v) {
+	if (!v) return null;
+	const s = String(v).trim();
+	const tieneZona = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(s);
+	const d = new Date(tieneZona ? s : `${s}Z`);
+	return Number.isNaN(d.getTime()) ? null : d;
+}
+
 export function fechaHora(v) {
 	if (!v) return '';
-	const d = new Date(v);
-	return isNaN(d.getTime()) ? String(v) : d.toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' });
+	const d = aFecha(v);
+	if (!d) return String(v);
+	return d.toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short', timeZone: ZONA });
 }
 
 export function fecha(v) {
@@ -50,9 +65,19 @@ export const numero = (v) =>
 	v === null || v === undefined || v === '' ? '' : new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 }).format(Number(v));
 
 export function aInputFechaHora(v) {
-	if (!v) return '';
-	const d = new Date(v);
-	if (isNaN(d.getTime())) return '';
-	const p = (n) => String(n).padStart(2, '0');
-	return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+	const d = aFecha(v);
+	if (!d) return '';
+	const partes = new Intl.DateTimeFormat('en-CA', {
+		timeZone: ZONA,
+		year: 'numeric',
+		month: '2-digit',
+		day: '2-digit',
+		hour: '2-digit',
+		minute: '2-digit',
+		hour12: false
+	}).formatToParts(d);
+	const p = {};
+	for (const { type, value } of partes) p[type] = value;
+	const h = p.hour === '24' ? '00' : p.hour;
+	return `${p.year}-${p.month}-${p.day}T${h}:${p.minute}`;
 }
