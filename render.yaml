@@ -29,6 +29,12 @@ services:
         generateValue: true
       - key: CORS_ORIGINS
         sync: false
+      # Clave del ESP32 (cabecera X-Device-Key): la misma de esp32/growapp_esp32/config.h
+      - key: DEVICE_KEY
+        sync: false
+      # El descubrimiento por UDP solo sirve en una red local, no en Render
+      - key: DISCOVERY_DISABLED
+        value: "true"
 
   - type: web
     name: growapp-express

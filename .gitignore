@@ -19,6 +19,7 @@ npm-debug.log*
 
 # Configuracion local con credenciales (nunca se versiona)
 config/local.conf
+esp32/growapp_esp32/config.h
 
 # Proyecto Android (Capacitor)
 frontend/android/local.properties

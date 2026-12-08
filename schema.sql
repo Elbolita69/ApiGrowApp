@@ -823,3 +823,11 @@ COMMENT ON TABLE actuator_controls IS 'Ordenes de control ejecutadas sobre los a
 COMMENT ON TABLE greenhouse_settings IS 'Parametros ambientales configurados para cada invernadero';
 COMMENT ON TABLE estudiantes IS 'Estudiantes vinculados al proyecto educativo de los invernaderos';
 
+-- Presencia del ESP32 (la API tambien la crea sola si no existe).
+-- Ultimo contacto del dispositivo de cada invernadero y sensores que informa
+-- sin senal; la comparten todas las instancias de la API (Render y las PCs).
+CREATE TABLE IF NOT EXISTS dispositivo_estado (
+    greenhouse_id INTEGER PRIMARY KEY,
+    ultimo_contacto TIMESTAMPTZ NOT NULL DEFAULT now(),
+    sensores_fallo TEXT NOT NULL DEFAULT ''
+);

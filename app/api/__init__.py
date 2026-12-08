@@ -15,6 +15,7 @@ from app.api.rutas_rol import router as rutas_roles
 from app.api.rutas_auth import router as rutas_auth
 from app.api.rutas_asistente import router as rutas_asistente
 from app.api.rutas_reportes import router as rutas_reportes
+from app.api.rutas_dispositivos import router as rutas_dispositivos
 
 __all__ = [
     "rutas_greenhouses",
@@ -34,4 +35,5 @@ __all__ = [
     "rutas_auth",
     "rutas_asistente",
     "rutas_reportes",
+    "rutas_dispositivos",
 ]

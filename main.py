@@ -13,6 +13,7 @@ from app.api import (
     rutas_auth,
     rutas_crop_batches,
     rutas_crops,
+    rutas_dispositivos,
     rutas_estudiantes,
     rutas_greenhouse_settings,
     rutas_greenhouses,
@@ -24,6 +25,7 @@ from app.api import (
     rutas_sensors,
     rutas_users,
 )
+from app.core import descubrimiento
 from app.core.database import Database
 
 
@@ -34,7 +36,10 @@ async def lifespan(app: FastAPI):
         db.precalentar()
     except Exception:
         pass
+    # El ESP32 encuentra la IP de esta PC por difusion UDP (sin configurarla).
+    descubrimiento.iniciar()
     yield
+    descubrimiento.detener()
     db.close_pool()
 
 
@@ -63,6 +68,8 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    # Permite que el navegador y el WebView lean el nombre del archivo exportado
+    expose_headers=["Content-Disposition"],
 )
 
 app.include_router(rutas_greenhouses)
@@ -82,6 +89,7 @@ app.include_router(rutas_roles)
 app.include_router(rutas_auth)
 app.include_router(rutas_asistente)
 app.include_router(rutas_reportes)
+app.include_router(rutas_dispositivos)
 
 
 @app.get("/")
