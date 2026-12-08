@@ -6,10 +6,11 @@ API REST y panel web para la gestion de invernaderos inteligentes (cultivos, sen
 
 ## Descargar la app movil
 
-[**Descargar GrowApp-1.0.apk**](https://github.com/Elbolita69/ApiGrowApp/raw/main/apk/GrowApp-1.0.apk)
+[**Descargar GrowApp-1.1.apk**](https://github.com/Elbolita69/ApiGrowApp/raw/main/apk/GrowApp-1.1.apk)
 (Android 8 o superior). Abrir el archivo en el celular y permitir *Instalar
-apps desconocidas*. Si habia una version anterior instalada, desinstalarla
-primero. La app se conecta sola a la API publicada en Render.
+apps desconocidas*. La 1.1 tiene la misma firma de release que la 1.0, asi que
+**se instala encima** de la version anterior (no hay que desinstalarla). La app
+se conecta sola a la API publicada en Render.
 
 ## Tabla de Contenidos
 
@@ -788,9 +789,22 @@ cd android
 .\gradlew.bat assembleRelease
 ```
 
-El APK queda en `android\app\build\outputs\apk\release\app-release.apk`. La
-copia entregada esta fuera del repositorio, en `entregables\GrowApp-1.0.apk`
-junto a la carpeta del proyecto.
+> **Requisito de Java:** los modulos nativos de Capacitor piden un *toolchain*
+> de **Java 21**. Con solo Java 8 (el que venia instalado) la compilacion
+> falla con `Cannot find a Java installation ... matching: {languageVersion=21}`.
+> Se puede usar Java 17 o superior: en la compilacion de la 1.1 se uso el
+> Temurin 21 portable en `~/.jdks/jdk-21.0.13.1+2` (WSL) y en Windows sirve el
+> JDK que Gradle ya tiene en cache (`%USERPROFILE%\.gradle\jdks`).
+
+El APK queda en `android\app\build\outputs\apk\release\app-release.apk` y la
+copia publicada en `apk\GrowApp-1.1.apk`. Verificar la firma:
+
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\build-tools\36.0.0\apksigner.bat" verify --print-certs `
+  android\app\build\outputs\apk\release\app-release.apk
+```
+
+Debe decir `CN=GrowApp Mobile`, no `Android Debug`.
 
 **Instalar en el telefono:** copiar el APK al celular (cable, Drive o
 WhatsApp), abrirlo y permitir *Instalar apps desconocidas* para esa aplicacion.
