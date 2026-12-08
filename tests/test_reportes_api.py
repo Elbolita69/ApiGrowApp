@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import io
 import sys
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -269,3 +269,17 @@ def test_repositorio_consulta_multiplas_tablas_con_join(patch_db):
     sql = fake.consultas[-1][0].lower()
     for tabla in ("alerts", "greenhouses", "sensors"):
         assert tabla in sql, sql
+
+
+def test_repositorio_filtra_por_dias_de_colombia(patch_db):
+    """El rango son dias de Colombia y el ultimo dia queda incluido."""
+    fake = patch_db(sys.modules["app.repositories.reporte_repo"])
+    repo = ReporteRepository()
+
+    repo.consultar(FiltrosReporte(tipo="lecturas", fecha_desde=date(2026, 12, 8), fecha_hasta=date(2026, 12, 8)))
+    params = fake.consultas[-1][1]
+    # 8 de diciembre en Colombia: de 05:00 UTC hasta el inicio del 9 (excluido).
+    assert datetime(2026, 12, 8, 5, 0, 0) in params
+    assert datetime(2026, 12, 9, 5, 0, 0) in params
+    # No se filtran las fechas crudas (que el servidor leeria en UTC).
+    assert date(2026, 12, 8) not in params
