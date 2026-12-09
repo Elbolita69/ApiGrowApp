@@ -2,7 +2,6 @@
 
 API REST y panel web para la gestion de invernaderos inteligentes (cultivos, sensores, riego, actuadores y alertas) con **FastAPI + PostgreSQL (Neon)** y **SvelteKit**.
 
-> Este proyecto fue migrado desde macOS y esta verificado para ejecutarse en **Windows 10/11**. No hay scripts de bash ni rutas tipo `/Users/...`: todos los comandos son multiplataforma y se ejecutan con `python -m ...` y `npm run ...`.
 
 ## Descargar la app movil
 
