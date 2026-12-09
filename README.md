@@ -701,7 +701,7 @@ archivo `.env` de la raiz:
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | raiz | Servidor SMTP para el envio de reportes. |
 | `SMTP_SECURE` | raiz | `true` usa SMTPS (465); por defecto `false` (STARTTLS en 587). |
 | `MAIL_FROM`, `MAIL_FROM_NAME` | raiz | Remitente de los reportes por correo. |
-| `VITE_POWERBI_EMBED_URL` | frontend | URL de incrustacion del reporte de Power BI publicado. |
+| `VITE_POWERBI_EMBED_URL` | frontend | URL de incrustacion del reporte de Power BI publicado. Por defecto ya viene la de GrowApp (ver `frontend/vite.config.js`). |
 | `VITE_API_URL`, `VITE_EXPRESS_URL` | frontend | URL base de las APIs cuando la app corre fuera del navegador (movil). |
 
 ### Modulo 2 - Reportes: endpoints
@@ -752,12 +752,18 @@ vienen en `schema.sql`.
    VITE_POWERBI_EMBED_URL=https://app.powerbi.com/reportEmbed?reportId=...
    ```
 
+   Si no se define, se usa la URL del reporte de GrowApp que ya esta
+   publicado en Power BI Service (valor por defecto en
+   `frontend/vite.config.js`).
+
 4. Reiniciar `npm run dev`. La pagina `/tablero` valida el permiso del rol y
    muestra el reporte incrustado.
 
-En esta entrega el reporte **no se publica en Power BI Service** (decision del
-equipo justificada en el informe tecnico); el modelo, las medidas, la tabla de
-KPIs y los graficos quedan listos para publicar.
+El reporte de GrowApp esta publicado en Power BI Service y se incrusta con
+`autoAuth=true` (mismo `ctid` de la sesion): se abre sin pedir un token de
+incrustacion, siempre que el navegador tenga iniciada la sesion de Power BI o
+que el reporte tenga acceso publico habilitado. El modelo, las medidas, la
+tabla de KPIs y los graficos quedan en `powerbi/` para republicarlos.
 
 ### Modulo 3 - App movil (Capacitor)
 

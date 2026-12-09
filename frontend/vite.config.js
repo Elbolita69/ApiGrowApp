@@ -11,7 +11,14 @@ const SERVIDORES_MOVIL = {
 	VITE_EXPRESS_URL: 'https://apigrowappexpress.onrender.com'
 };
 
+// Reporte de Power BI incrustado en la pagina /tablero.
+// La variable de entorno VITE_POWERBI_EMBED_URL lo reemplaza.
+const POWERBI_EMBED_URL =
+	'https://app.powerbi.com/reportEmbed?reportId=779a916a-f337-4a02-a6bb-0e7ed0f17f41&autoAuth=true&ctid=1e9aabe8-67f8-4f1c-a329-a754e92499ae';
+
 export default defineConfig(({ mode }) => {
+	process.env.VITE_POWERBI_EMBED_URL ??= POWERBI_EMBED_URL;
+
 	if (mode === 'movil') {
 		for (const [clave, valor] of Object.entries(SERVIDORES_MOVIL)) {
 			process.env[clave] ??= valor;

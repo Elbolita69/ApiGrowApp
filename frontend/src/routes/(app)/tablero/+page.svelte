@@ -25,7 +25,7 @@
 	<AlertBox tipo="warning">
 		Todavia no hay una URL de Power BI configurada. Define <code>VITE_POWERBI_EMBED_URL</code> en
 		<code>frontend/.env</code> con la URL de incrustacion del reporte publicado y reinicia el servidor
-		de desarrollo.
+		de desarrollo. Por defecto se usa el reporte de GrowApp ya publicado en Power BI Service.
 	</AlertBox>
 {:else}
 	<div class="card">
