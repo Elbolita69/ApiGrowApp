@@ -1,7 +1,11 @@
 from __future__ import annotations
 
+import base64
+import json
 import os
 import smtplib
+import urllib.error
+import urllib.request
 from email.message import EmailMessage
 from email.utils import formataddr
 from typing import Optional
@@ -54,12 +58,75 @@ def configuracion_smtp() -> dict:
     }
 
 
+BREVO_URL = "https://api.brevo.com/v3/smtp/email"
+
+
+def _enviar_por_brevo(
+    clave_api: str,
+    destinatario: str,
+    asunto: str,
+    cuerpo: str,
+    adjuntos: list[tuple[str, bytes, str]],
+) -> None:
+    """Envia por la API HTTPS de Brevo (puerto 443).
+
+    Render, en su plan gratuito, bloquea los puertos SMTP salientes
+    (25, 465 y 587), asi que desde la nube el correo debe salir por HTTPS.
+    """
+    remitente = (os.getenv("MAIL_FROM") or os.getenv("SMTP_USER") or "").strip()
+    if not remitente:
+        raise CorreoNoConfigurado(
+            "El servicio de correo no esta configurado (falta MAIL_FROM)."
+        )
+    datos = {
+        "sender": {
+            "name": os.getenv("MAIL_FROM_NAME", "GrowApp").strip() or "GrowApp",
+            "email": remitente,
+        },
+        "to": [{"email": destinatario}],
+        "subject": asunto,
+        "textContent": cuerpo,
+    }
+    if adjuntos:
+        datos["attachment"] = [
+            {"name": nombre, "content": base64.b64encode(contenido).decode("ascii")}
+            for nombre, contenido, _ in adjuntos
+        ]
+    peticion = urllib.request.Request(
+        BREVO_URL,
+        data=json.dumps(datos).encode("utf-8"),
+        headers={
+            "api-key": clave_api,
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(peticion, timeout=30) as respuesta:
+            respuesta.read()
+    except urllib.error.HTTPError as exc:
+        detalle = exc.read().decode("utf-8", "replace")[:300]
+        raise ErrorEnvioCorreo(
+            f"El servicio de correo (Brevo) rechazo el envio ({exc.code}): {detalle}"
+        ) from exc
+    except OSError as exc:
+        raise ErrorEnvioCorreo(
+            f"No se pudo conectar con el servicio de correo (Brevo): {exc}"
+        ) from exc
+
+
 def enviar_correo(
     destinatario: str,
     asunto: str,
     cuerpo: str,
     adjuntos: Optional[list[tuple[str, bytes, str]]] = None,
 ) -> None:
+    clave_brevo = os.getenv("BREVO_API_KEY", "").strip()
+    if clave_brevo:
+        _enviar_por_brevo(clave_brevo, destinatario, asunto, cuerpo, adjuntos or [])
+        return
+
     config = configuracion_smtp()
     mensaje = EmailMessage()
     mensaje["Subject"] = asunto
