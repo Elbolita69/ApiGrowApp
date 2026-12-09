@@ -6,11 +6,11 @@ API REST y panel web para la gestion de invernaderos inteligentes (cultivos, sen
 
 ## Descargar la app movil
 
-[**Descargar GrowApp-1.1.apk**](https://github.com/Elbolita69/ApiGrowApp/raw/main/apk/GrowApp-1.1.apk)
+[**Descargar GrowApp-1.2.apk**](https://github.com/Elbolita69/ApiGrowApp/raw/main/apk/GrowApp-1.2.apk)
 (Android 8 o superior). Abrir el archivo en el celular y permitir *Instalar
-apps desconocidas*. La 1.1 tiene la misma firma de release que la 1.0, asi que
-**se instala encima** de la version anterior (no hay que desinstalarla). La app
-se conecta sola a la API publicada en Render.
+apps desconocidas*. La 1.2 tiene la misma firma de release que la 1.0 y la 1.1,
+asi que **se instala encima** de la version anterior (no hay que desinstalarla).
+La app se conecta sola a la API publicada en Render.
 
 ## Tabla de Contenidos
 
@@ -803,7 +803,7 @@ cd android
 > JDK que Gradle ya tiene en cache (`%USERPROFILE%\.gradle\jdks`).
 
 El APK queda en `android\app\build\outputs\apk\release\app-release.apk` y la
-copia publicada en `apk\GrowApp-1.1.apk`. Verificar la firma:
+copia publicada en `apk\GrowApp-1.2.apk`. Verificar la firma:
 
 ```powershell
 & "$env:LOCALAPPDATA\Android\Sdk\build-tools\36.0.0\apksigner.bat" verify --print-certs `
