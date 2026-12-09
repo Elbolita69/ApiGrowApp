@@ -4,7 +4,7 @@ import os
 from datetime import date, timedelta
 from typing import Literal, Optional
 
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
 
 from app.core import hora
 
@@ -92,3 +92,14 @@ class EnvioReporte(BaseModel):
     estado_alerta: Optional[str] = None
     prioridad: Optional[str] = None
     adjuntos: list[Literal["pdf", "xlsx"]] = Field(default_factory=lambda: ["pdf"])
+
+    @model_validator(mode="before")
+    @classmethod
+    def _vacios_como_nulos(cls, datos):
+        # La pantalla envia "" cuando un filtro esta en "Todos": significa sin filtro.
+        if isinstance(datos, dict):
+            return {
+                clave: (None if isinstance(valor, str) and not valor.strip() else valor)
+                for clave, valor in datos.items()
+            }
+        return datos
